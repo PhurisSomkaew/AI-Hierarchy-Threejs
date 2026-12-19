@@ -1,0 +1,47 @@
+[ Agent Harness ]
+
+Agent / Agentic = Model + Harness
+Model = ตัวที่เรียนรู้การทำงานมาจากชุดข้อมูล และ รูปแบบ แล้ว Outcome ออกมาเป็นรูปแบบของ "Prob" (เรียน Lecture + ทดข้อสอบวัด Foundation)
+Harness = เอาตำตอบตรงนั้นไปตัดสินใจว่า Agent / Agentic จะต้อง "Action" ไปในทิศทางไหนดี ตามขอบเขต / ระบบการทำงานที่เรากำหนดให้ (เราจะเอาความรู้ที่เราเรียนมาใช้งานในการปฏิบัติจริงยังไงจาก Scenario ต่างๆ)
+-> Harness คือ Infra ของ Agent /Agentic ที่จะบอกว่าน้องเขาจะต้องใช้ Tools อะไรบ้างในการทำงาน
+-> กฎการทำงานของ Agent / Agentic --> เช่นถ้า Context เยอะจะจัดการยังไง , Input มาแบบนี้จะใช้ Tools ไหนดี , ถ้ามันมี Error จะจัดการส่วนนั้น / Retry ซ้ำยังไง
+|
+|
+|
+v
+*** Harness = Infra + Rule ของ Agent / Agentic
+
+[ Skill vs Harness ]
+Ans : จริงๆ Skill คือ Function ส่วนนึงของ Harness ซึ่งเป็นทั้งระบบการทำงานของ Agent / Agentic
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+[ Components of Harness ]
+
+1) Core Execution
+1. The While Loop : หัวใจการทำงาน
+2. Context Management : RAM/Disk เต็มจาก Context ที่ Input เข้ามาจะจัดการยังไง
+3. Tools และ Skill : ตัวควบคุมและตัดสินใจว่าจะใช้ Tools ไหนดีในแต่ละ Request ที่เข้ามา
+
+2) Scaling & Persistence
+4. Sub-Agent Management : การให้ Sub-Agent ช่วยแบ่งเบาภาระการทำงานเมื่อหนักเกินไป + ทำงานแบบ Parallel กันนะ ไม่เอาแบบ In Queue Processing
+5. Built-In Skill : ระบบจัดการไฟล์ / Directory , Execution , Git + Test
+6. Session Persistence : การจัดการ Long Term Memory
+
+3) Guidance & Safety
+7. System Prompt
+8. Life Cycle Hook : จุดเชื่อมต่อพิเศษ เช่น ก่อนจะเข้าการทำงานตาม Tools ที่เลือกแล้ว ให้มีการ Pre และ Post ของการทำงานยังไงบ้าง , Custom Logic เพิ่มเติม
+9. Permission & Safety
+------------------------------------------------------------------------------------------------------------------------------------
+
+Mid-Level : Harness Framework
+- LangGraph
+- CrewAI
+- AutoGen
+- Semantic Kernel
+Low-Level : SDK / API
+- Antropic SDK
+- OpenAI SDK
+- Gemini SDK
+
+(หมายเหตุสำหรับหอคอย: รายชื่อ Framework / SDK ด้านบนไม่ได้ขึ้นกระดาน เพราะกลุ่มผู้เรียนเป็นคนทั่วไป)

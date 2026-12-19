@@ -56,6 +56,18 @@ const FW = 19, FD = 10, FZ = -7;
    FW/FD/FZ, because the per-floor construction loop below needs it and
    that loop runs before the Jev-specific geometry does. */
 const JEV_GATE = { w: 2.6, h: 3.3 };
+/* floor 6's doorway to the OWASP room, same size as JEV_GATE. Off-centre
+   on purpose: x=0 on floor 6 sits straight behind the crew desk row
+   (desks run x -4.8..4.8 at z=-10.2), so a centred door would put a desk
+   in the doorway. The left corner, not the right: Mission Control's
+   console (6.8,-5.2) stands between the follow camera and a right-hand
+   door and hid it completely, while the left board (-8.4,-5.6) sits far
+   enough out to the side that the camera mostly sees past it. -6.9 is as
+   far in as the door can come before its frame meets the end desk
+   (x -5.47); it also clears the lead and the left shoji window. */
+const OW_GATE_X = -6.9;
+/* the stairs behind the wall climb away from the corner, toward x=0 */
+const OW_STEP_DIR = -Math.sign(OW_GATE_X);
 const floorY = i => 5.6 + i * 7.6;
 /* everything structural above the top floor (columns, roof, lift rail) is
    derived from the floor count, so adding a floor doesn't leave the roof
@@ -144,17 +156,34 @@ const DOCS = [
     en: 'Agentic AI',
     lead: 'ชั้นที่ 6 สั่งทีเดียว จบงานเอง',
     blocks: [
-      { h: 'นิยามสั้น ๆ', p: 'Agentic คือ <b>Workflow</b> การทำงานของ <b>Multi-Agent</b> ชุดนึง (Agent = AI 1 ตัว) เทียบได้ว่า <b>Agentic = Manager</b> และ <b>Agent = Engineer</b>' },
-      { h: 'มนุษย์ทำอะไร', p: 'Human จะเป็นคน Input <b>"Goal"</b> เข้าไป แล้วตัว Agentic จะให้ Agents ที่อยู่ใน Workflow ดำเนินการจนเสร็จสิ้นภารกิจ แล้วได้ Outcome ที่ตรงตาม Goal ออกมา' },
-      { h: 'มันทำงานยังไง', p: 'User Input Goal เข้ามา → Agentic วิเคราะห์ผ่าน <b>LLM ของ Agentic</b> ว่าควรไปหาข้อมูลที่เกี่ยวข้องจากไหน → ไปหาข้อมูลมา ไม่ว่าจะจาก VectorDB + DB ที่มีอยู่ หรือ Ref จากแหล่งต่าง ๆ → LLM วิเคราะห์ว่าควร Action อะไรบ้าง ไปทางไหน → ส่งให้ Agent ทำการ Action ต่อ' },
+      /* Harness opens the board (2026-12 update): it is what this floor
+         adds on top of floor 5, which is the question every floor's
+         board answers first (README §3b). Source: agent_harness.txt */
+      { h: 'ชั้น 5 ตอบเสร็จก็จบ', p: 'LLM ชั้น 5 ตอบเก่ง แต่ตอบเสร็จก็จบแค่นั้น ลงมือทำเองไม่ได้ เหมือนคนที่เรียนจบ สอบผ่านแล้ว แต่ยังไม่มีที่ทำงาน ไม่มีเครื่องมือ ไม่มีกฎบริษัท ส่วนที่เติมให้ Model ลงมือทำได้จริงเรียกว่า <b>Harness</b><br><b>Agent = Model + Harness</b> ส่วน Agentic คือทีมของ Agent พวกนี้ เลยมี Harness ติดมาด้วย' },
+      { h: 'Harness มีอะไรบ้าง', list: [
+        ['ทำงานวนจนเสร็จ', 'วนทำงานซ้ำจนจบ (While Loop) จัดการ Context ที่ล้น และเลือกว่าจะใช้ Tool ไหนกับงานแต่ละชิ้น'],
+        ['ขยายทีมและจำงานได้', 'แบ่งงานให้ Sub-Agent ทำพร้อมกัน มีทักษะพื้นฐานติดตัว (จัดการไฟล์ รันงาน Git และ Test) และจำงานข้ามรอบได้ (Long Term Memory)'],
+        ['มีกฎและความปลอดภัย', 'มี System Prompt บอกว่าต้องทำงานแบบไหน มีจุดดักก่อนและหลังใช้ Tool (Hook) และมีสิทธิ์ที่บอกว่าอะไรทำได้ อะไรต้องขออนุมัติ (Permission & Safety)'],
+        ['แล้ว Skill ล่ะ', 'Skill เป็นแค่ส่วนหนึ่งของ Harness ส่วน Harness คือระบบการทำงานทั้งหมดของ Agent']
+      ] },
+      { h: 'Agent ต่างกับ Agentic ยังไง', p: 'Agentic คือ <b>Workflow</b> ของ <b>Multi-Agent</b> ชุดหนึ่ง เทียบได้ว่า <b>Agentic = Manager</b> และ <b>Agent = Engineer</b><br><b>Agent</b> รับงาน → ทำงาน → ส่งงาน<br><b>Agentic</b> ทำตั้งแต่รับ Task → วิเคราะห์ + ใส่เหตุผล (Reasoning) → หาวิธีที่ Optimized สุด → Implement → ตรวจสอบ + Final Decision → มั่นใจแล้วว่าดีที่สุดจึงส่งงาน → รับ Feedback จาก Human แล้วเรียนรู้จากรูปแบบการทำงานเดิมก่อนเริ่มงานถัดไป' },
+      { h: 'มันทำงานยังไง', p: 'Human เป็นคน Input <b>"Goal"</b> เข้ามา → Agentic วิเคราะห์ผ่าน <b>LLM ของ Agentic</b> ว่าควรไปหาข้อมูลที่เกี่ยวข้องจากไหน → ไปหาข้อมูลมา ไม่ว่าจะจาก VectorDB + DB ที่มีอยู่ หรือ Ref จากแหล่งต่าง ๆ → LLM วิเคราะห์ว่าควร Action อะไรบ้าง ไปทางไหน → ส่งให้ Agent ลงมือ จนได้ Outcome ที่ตรงตาม Goal' },
       { h: 'Design Patterns 4 แบบ', list: [
         ['1 Reflection', 'ตอน Generate จนได้ Outcome ออกมา จะตรวจสอบ Outcome นั้น (Reflect) จนมั่นใจว่าชัวร์แล้วจึงค่อย Response กลับไป'],
         ['2 Planning', 'ตอน Generate จนได้ Task ออกมาชุดนึงแล้ว จะ Replan ชุด Task นั้นจน Optimized แล้วจึงค่อย Response กลับไป'],
         ['3 Tool Use', 'Agentic เลือก "Tool ที่เหมาะสม" ให้กับ Goal ที่ Input เข้ามา ไปดำเนินการต่อจนสำเร็จแล้ว Response Outcome กลับไป'],
         ['4 MultiAgent', 'Agentic รับ Goal เข้ามาแล้วให้ Agents ที่อยู่ภายในทีมจัดการดำเนินการเองจนได้ Outcome ออกมา']
       ] },
-      { h: 'Agent ต่างกับ Agentic ยังไง', p: '<b>Agent</b> จะรับงาน → ทำงาน → ส่งงาน เปรียบเหมือนเป็น Engineer<br><b>Agentic</b> คือคนที่ทำตั้งแต่รับ Task → วิเคราะห์ + ใส่ความเป็นเหตุผล (Reasoning) → หาวิธีการที่ Optimized สุด → Implement → ตรวจสอบ + Final Decision → ชัวร์แล้วว่าสิ่งที่จะส่งมันดีที่สุดแล้วจึงค่อยส่งงาน → รับ Feedback จาก Human + เรียนรู้จากรูปแบบการทำงานเดิมแล้วพัฒนาให้ดีขึ้นก่อนจะเริ่มงานถัด ๆ ไป' },
-      { h: 'Reasoning คืออะไร', p: 'ให้ Agentic สามารถคิดเป็น Logical พร้อมกับใส่สภาพแวดล้อมการคิดแบบมนุษย์ที่ไม่ได้ใช้แค่ Logical อย่างเดียว แต่ต้องใช้สิ่งจำพวก <b>คุณธรรม จริยธรรม Empathization</b> ด้วย เพื่อให้การตัดสินใจของ Agentic มีความใกล้เคียงกับมนุษย์มากที่สุด' },
+      /* source: multi-agent-orchestrator.txt (+ the teacher's single vs
+         cross-company trade-off, appended to that file) */
+      { h: 'Orchestrator: คนกระจายงาน', p: '<b>Orchestrator</b> คือบทบาทของตัวที่กระจายงานให้ Agent หลายตัวทำ แล้วรวมผลออกมาเป็น Outcome เดียว เกิดได้ทั้ง<b>ในทีม</b> และ<b>ข้ามบริษัท</b> เช่น Claude Code กับ Codex ส่งผลงานต่อกันเป็นทอด ๆ (Pipeline) ข้อดีคืองานเสร็จเร็วขึ้น ข้อเสียคือใช้ Token มากขึ้น<br>ทีมบริษัทเดียวส่งงานถึงกันได้เร็ว แต่ตรวจงานกันเองอาจมองไม่เห็นจุดบอดเดียวกัน ทีมข้ามบริษัทได้คนนอกมาตรวจ แต่ช้ากว่า และต้องแปลงงานก่อนส่งทุกครั้ง' },
+      /* Reasoning (agentic.txt) paired with Permission & Safety
+         (agent_harness.txt): one is the Model's own judgment, the other is
+         the Harness rule that still holds when that judgment fails */
+      { h: 'เบรกสองชั้น', list: [
+        ['Reasoning', 'Model คิดเองว่าทำได้แล้วควรทำไหม ใช้ทั้งตรรกะ และสิ่งจำพวก<b>คุณธรรม จริยธรรม Empathization</b> เพื่อให้ตัดสินใจใกล้เคียงมนุษย์ที่สุด'],
+        ['Permission & Safety', 'กฎของ Harness ที่ครอบไว้จากข้างนอก งานที่แตะของจริงต้องให้คนอนุมัติก่อน เผื่อวันที่ Model คิดพลาดหรือโดนหลอก']
+      ] },
       { h: 'Jev เข้ามาช่วย Agentic ตรงไหน', p: 'ทุกลูกศรใน "มันทำงานยังไง" ด้านบนคือ Agentic เรียก <b>LLM</b> ช้า แพง และคำตอบเป็นข้อความที่เอาไปเขียน if ต่อไม่ได้ <b>Jev</b> (ที่เจอตอนชั้น 5) เสียบเข้าไปแทนได้ครบทั้ง 4 Design Patterns: Reflection → ผ่านไหม, Planning → ดีพอหรือยัง, Tool Use → ใช้ tool ไหน, MultiAgent → ส่งให้ agent ตัวไหน <b>ไม่ได้มาแทน 4 อย่างนี้ แต่เป็นเครื่องยนต์ที่ทำให้ตัดสินใจแต่ละจุดเร็วขึ้น 40-200 เท่า</b>' },
       { h: 'แบ่งหน้าที่กัน 3 ตัว', p: '<b>Jev</b> ตัดสินใจว่าจะไปทางไหน (เหมือนไฟจราจร)<br><b>LLM</b> คิด เขียน วิเคราะห์ (สมอง)<br><b>Agent</b> ลงมือทำงานจริง (มือ) ถามว่า "2+2 เท่ากับเท่าไหร่" Jev บอกว่างานง่าย ส่งโมเดลเล็กพอ แต่ถาม "วิเคราะห์ธุรกิจนี้แบบละเอียด" Jev บอกว่าต้องส่งโมเดลที่เก่งกว่า ใช้ได้ทั้งก่อน LLM เริ่มงาน (Routing) และหลัง Agent จะลงมือ (Guardrail เช็คว่าเสี่ยงไหมก่อนรันจริง) แนวคิดคือ <b>อย่าใช้สมองใหญ่คิดทุกเรื่อง ใช้เฉพาะตอนที่จำเป็น</b>' }
     ],
@@ -193,6 +222,87 @@ DOCS.push({
   ],
   next: 'อยากรู้ว่าเอาไปใช้คู่กับ Agentic ยังไง ไปคุยกับยูนิตชั้น 6 หรืออ่านกระดานชั้น 6 ต่อได้เลยครับ'
 });
+
+/* the OWASP room on floor 6: ten read-only signs, one DOCS entry each,
+   opened with E at the sign (OWASP_DOC + index into OWASP_SIGNS). Like
+   JEV_DOC these sit past FLOORS.length, so no physical board is built for
+   them. Wording is the teacher's own (source-docs/security.txt, #1-#10),
+   jargon kept as written for now by explicit call; any line the teacher's
+   doc did not cover comes from the official 2026 pages and carries a
+   visible "ที่มา: OWASP 2026" tag, line by line. `ring` is the layer from
+   the teacher's concentric-threat image: 0 entry, 1 amplifier, 2 impact. */
+const OWASP_DOC = DOCS.length;
+const OW_SRC = ' <span class="src">ที่มา: OWASP 2026</span>';
+const OW_RING = ['ทางเข้า', 'ตัวขยายผล', 'ความเสียหาย'];
+const OWASP_SIGNS = [
+  { id: 'LLM01', t: 'Prompt Injection', ring: 0,
+    what: '"Input" ที่ทำให้ Model ทำสิ่งที่ Developer ไม่ได้ตั้งใจให้เกิดขึ้นออกมา',
+    why: ['System Prompt, Input ของผู้ใช้, เอกสาร RAG, ผลจาก Tool และ Memory ไหลเข้า Model ในสายเดียวกัน Model แยกไม่ออกว่าอะไรคือคำสั่ง อะไรคือข้อมูล' + OW_SRC,
+      'Injection ทางอ้อม: คำสั่งที่ซ่อนอยู่ในเว็บ อีเมล หรือเอกสาร ที่ Agent เปิดอ่านด้วยสิทธิ์ของผู้ใช้' + OW_SRC],
+    fix: ['ต้องกำหนดว่า Agent/Agentic/LLM/NN สามารถ "มอบอำนาจ" และ "ดำเนินการ" ได้ "สูงสุด" แค่ไหน',
+      'ใช้ "Rule of Two" อย่าให้มีครบ 3 อย่างนี้: อ่าน Input ที่ไม่น่าเชื่อถือ | เข้าถึงข้อมูลสำคัญ | เปลี่ยนแปลงระบบหรือส่งออกนอก'] },
+  { id: 'LLM02', t: 'Sensitive Information Disclosure', ring: 2,
+    what: 'ข้อมูลที่ไม่ควรหลุดออกมา ไม่ว่าจะตั้งแต่ต้นน้ำ ขณะดำเนินการ จนกระทั่งได้ Outcome ออกมา',
+    why: ['Input ได้รับข้อมูลมากเกินความจำเป็น', 'ข้อมูลที่เข้าไปใน Weight / Embedding ที่ลบออกได้ยาก'],
+    fix: ['ทำ Router ของ RAG แยกออกจากกัน ไม่ทำ RAG กลางตัวเดียวในระบบ',
+      'เมื่อได้รับ Data มาจาก Input แล้ว ก่อนดำเนินการ "ให้ใช้ข้อมูลเท่าที่จำเป็นต้องใช้ก็พอ"',
+      'ตรวจ Authorization ก่อนเสมอ', 'จัดการ Log กับ Trace ดี ๆ "No sensitive data into here"'] },
+  { id: 'LLM03', t: 'Excessive Agency', ring: 1,
+    what: 'Model ถูกหลอกให้ทำเกินงาน',
+    why: ['Tool ทำได้มากกว่าที่งานต้องใช้ เช่น ลบหรือส่งได้ ทั้งที่งานต้องการแค่อ่าน' + OW_SRC,
+      'สิทธิ์ของระบบปลายทางมากเกินจำเป็น' + OW_SRC, 'ไม่มีคนอนุมัติก่อน Action ที่มีผลกระทบสูง' + OW_SRC],
+    fix: ['เช็คสิทธิ์ OAuth ด้วย', 'ใช้ Tools เท่าที่จำเป็น', 'เลี่ยง Tools ปลายเปิด',
+      'ทำระบบ Audit แบบ Full-Stream', 'ทำระบบอนุมัติสำหรับเคสที่สำคัญ'] },
+  { id: 'LLM04', t: 'Supply Chain', ring: 0,
+    what: 'ช่องโหว่ที่ทำให้ข้อมูลเทรน Model, Adapter และระบบที่ใช้ Deploy ไม่น่าเชื่อถือ เพราะของที่ดึงมาจากภายนอก' + OW_SRC
+      + '<br>ต้องตรวจสอบ External Tools ต่าง ๆ เช่น Package, Model ที่ผ่านการเทรนมาแล้ว, LoRA Adapter (ปรับแต่ง Model โดยไม่ต้อง Fine-Tune Weight ทั้งหมด), Deployment Tools',
+    why: ['Package หรือ Model จากภายนอกที่เก่าหรือมีช่องโหว่ AI ที่ช่วยเขียนโค้ดอาจแนะนำ Package ที่ไม่มีอยู่จริง แล้วผู้โจมตีไปจดชื่อนั้นรอไว้' + OW_SRC,
+      'Model ที่ถูกฝังประตูหลัง หรือไฟล์ Model ที่รันโค้ดได้ตอนโหลด' + OW_SRC, 'LoRA Adapter ที่มีของแอบแฝงมา' + OW_SRC],
+    fix: ['ให้ Run ใน "Sandbox" ที่กำหนดขอบเขตไว้แล้ว ก่อนดำเนินการจริง'] },
+  { id: 'LLM05', t: 'Data & Model Poisoning', ring: 0,
+    what: 'โดนวางยาตั้งแต่ช่วงที่กำลังเรียนรู้ (Build / Fine-Tuning)',
+    why: ['Dataset ที่ใช้ Fine-Tune', 'RAG ที่มี Dataset จากสาธารณะอยู่'],
+    fix: ['Fine-Tuning with Trigger', 'Pre-Training', 'วางระบบ RAG ให้ดี และปลอดภัยจากการโดนเจาะ', 'Rollback เมื่อโดนวางยา'] },
+  { id: 'LLM06', t: 'Unbounded Consumption', ring: 2,
+    what: 'ใช้ Resource แบบไม่กำหนดเพดาน จนระบบล่ม ถูกลอก Model ไป หรือค่าใช้จ่ายพุ่ง',
+    why: ['ยิง Input จำนวนมาก หรือ Context ยาวมาก ให้ระบบต้องคำนวณหนัก' + OW_SRC,
+      'ผู้โจมตีจ่ายน้อย แต่ทำให้เราจ่ายมาก (Denial of Wallet บนบริการที่คิดเงินตาม Token)' + OW_SRC,
+      'Agent เรียก Tool วนไม่จบ' + OW_SRC],
+    fix: ['Prediction + Evaluating การใช้งานจริง', 'Hard Spending Cap เช่น จำกัด Request, Token, API Key', 'จำกัดจำนวน Context ต่อรอบ'] },
+  { id: 'LLM07', t: 'Misinformation', ring: 2,
+    what: 'Hallucination<br>ข้อมูลผิด ไม่ครบ หรือชวนเข้าใจผิด แต่ดูน่าเชื่อพอที่คน ระบบ หรือ Agent จะเอาไปตัดสินใจต่อ' + OW_SRC,
+    why: ['Hallucination, Context เก่าหรือไม่ครบ, ไม่ตรวจผลที่ได้จาก Tool' + OW_SRC,
+      'เชื่อคำตอบที่พูดคล่องและดูมั่นใจมากเกินไป' + OW_SRC,
+      'Agent สรุปว่างานเสร็จทั้งที่ไม่ได้ทำจริง เช่น บอกว่า Backup แล้ว แต่ไม่เคยรัน' + OW_SRC],
+    fix: ['ตรวจการอ่านไฟล์ / Source จริง', 'ลอง Restore แล้วทำใหม่อีกรอบ / Dry-Run แล้วเทียบผลลัพธ์', 'ใช้ข้อกำหนดที่ชัดเจน (Structure Output)'] },
+  { id: 'LLM08', t: 'Hidden Context Exposure', ring: 1,
+    what: 'ตัว Context เผลอหลุดข้อมูล (Logic, API Key, Connection, Schema) จากระบบมาให้เห็น',
+    why: ['ใส่ Credential, API Key หรือ Connection String ไว้ใน System Prompt' + OW_SRC,
+      'ใช้ Context ที่ซ่อนไว้เป็นด่านคุมสิทธิ์ ทั้งที่ควรถือว่าสักวันจะมีคนดึงออกมาได้' + OW_SRC],
+    fix: ['ตรวจ Context และสิทธิ์การเรียกใช้ Tool ให้ดี'] },
+  { id: 'LLM09', t: 'Vector & Embedding Weaknesses', ring: 1,
+    what: 'ภัยของ Vector Search Engine<br>จุดอ่อนของระบบที่แปลงเนื้อหาเป็น Embedding แล้วใช้ Similarity Search เลือกว่า Model จะได้เห็นอะไร เช่น RAG และ Memory ของ Agent' + OW_SRC,
+    why: ['ค้นทั้ง Index ก่อนแล้วค่อยเช็คสิทธิ์ ข้อมูลขององค์กรอื่นที่ใช้ระบบเดียวกันเลยหลุดมาได้' + OW_SRC,
+      'Vector ที่เก็บไว้ ถอดกลับเป็นข้อความต้นฉบับได้' + OW_SRC, 'วางเอกสารปลอมให้อยู่ใกล้คำค้นที่เป็นเป้าหมาย' + OW_SRC],
+    fix: ['แยก Index ชัดเจน', 'ไม่คืนคะแนน Similarity ให้ Client', 'Normalize ก่อน Embedding', 'ลบเอกสารต้นฉบับแล้ว ต้องลบ Embedding ด้วย'] },
+  { id: 'LLM10', t: 'Improper Output Handling', ring: 1,
+    what: 'Outcome ที่ Agent/Agentic/LLM/NN ส่งต่อกันเองแบบขาดการคัดกรอง',
+    why: ['เอา Output ของ LLM ไปรันใน Shell, eval หรือ SQL ตรง ๆ' + OW_SRC,
+      'แสดง Markdown หรือ JavaScript จาก Output บนเบราว์เซอร์โดยไม่กรอง' + OW_SRC],
+    fix: ['ทำตาม OWASP', 'Parameterized Query', 'CSP ที่เข้มงวด'] }
+];
+const owBullets = a => a.map(s => '• ' + s).join('<br>');
+OWASP_SIGNS.forEach(s => DOCS.push({
+  q: `${s.id} ${s.t}`, en: 'OWASP Top 10 for LLM Applications (2026)',
+  lead: `ห้อง OWASP · ${['วงนอก', 'วงกลาง', 'ใจกลาง'][s.ring]}: ${OW_RING[s.ring]}`,
+  blocks: [
+    { h: 'คืออะไร', p: s.what },
+    { h: 'เกิดจากอะไร', p: owBullets(s.why) },
+    { h: 'ป้องกันยังไง', p: owBullets(s.fix) }
+  ]
+  /* no `next` line: the agent pointer lives once, on the room's header
+     sign, instead of closing all ten signs with the same sentence */
+}));
 
 const ITEMS = [
   { id: 'c10', label: 'เหรียญ 10 บาท', kind: 'ok' },
@@ -267,18 +377,31 @@ const TALK_F5_B = [
 ];
 
 const TALK_F6_A = [
-  ['ยูนิต 06', 'ชั้นนี้ผมไม่ได้ตอบคำถามแล้วครับ ผมรับ<b>เป้าหมาย</b> แล้วไปทำให้เสร็จ'],
-  ['ยูนิต 06', 'ชั้น 5 เก่งเรื่องตอบ แต่ตอบเสร็จก็จบ ผมเอาความเก่งนั้นมาเป็นแค่<b>สมองของผมตัวหนึ่ง</b>'],
-  ['ยูนิต 06', 'ผมคือ <b>Manager</b> ครับ ลูกทีมผมคือ <b>Agent</b> แต่ละตัวคือ AI หนึ่งตัวที่ถนัดคนละอย่าง'],
-  ['ยูนิต 06', 'ไปที่ Mission Control แล้วส่งโจทย์ให้ผมสักใบสิครับ แล้วดูว่าผมจัดการยังไงตั้งแต่ต้นจนส่งงาน']
+  ['ยูนิต 06', 'ชั้น 5 ตอบเก่งมากครับ แต่ตอบเสร็จก็จบแค่นั้น ลงมือทำเองไม่ได้'],
+  ['ยูนิต 06', 'ผมเอาความเก่งนั้นมาเป็นสมอง แล้วเพิ่มส่วนที่ให้ผมลงมือได้ ทั้งเครื่องมือ กฎ และการทำงานวนจนเสร็จ ส่วนนี้เรียกว่า <b>Harness</b>'],
+  ['ยูนิต 06', 'ผมคือ <b>Manager</b> ครับ ลูกทีมแต่ละคนเป็น <b>Agent</b> ที่ถนัดคนละอย่าง'],
+  ['ยูนิต 06', 'ไปที่ Mission Control แล้วส่งโจทย์ให้ผมสักใบครับ เลือกได้ด้วยว่าจะจัดทีมแบบไหน']
 ];
-const TALK_F6_B = [
-  ['ยูนิต 06', 'เห็นตอนทีมทดสอบตีงานกลับไหมครับ นั่นคือ <b>Reflection</b> ถ้าไม่มีขั้นนั้น ผมก็เป็นแค่ Agent ที่รับงานแล้วส่งงาน'],
-  ['ยูนิต 06', '<b>Agent</b> คือรับงาน → ทำ → ส่ง แค่นั้น ส่วน <b>Agentic</b> คิดตั้งแต่ควรทำยังไง ไปจนถึงมั่นใจแล้วหรือยัง'],
-  ['ยูนิต 06', 'สิ่งที่ทำให้ผมตัดสินใจแบบนั้นได้เรียกว่า <b>Reasoning</b> ไม่ใช่แค่ตรรกะ แต่มีคุณธรรม จริยธรรม และความเข้าใจคนอยู่ด้วย'],
-  ['ยูนิต 06', 'อ้อ อย่างที่ชั้น 5 ทิ้งท้ายไว้ โมเดลตัวนั้นชื่อ <b>Jev</b> ผมก็ใช้มันช่วยตัดสินใจใน 4 ขั้นตอนที่เพิ่งเห็นนี่แหละครับ เร็วกว่า LLM หลายสิบเท่า ถ้ายังไม่เคยแวะ ลองย้อนไปชั้น 5 แล้วเดินทะลุประตูท้ายชั้นดูครับ'],
-  ['ยูนิต 06', 'คุณเดินครบทั้งหกชั้นแล้วครับ ชั้นบนสุดไม่ได้มาแทนชั้นล่าง ผมยืนอยู่บนทุกชั้นที่คุณผ่านมา']
-];
+/* the wrap-up depends on how the player last ran Mission Control: the
+   Reflection line describes what they actually saw (a kicked-back fix in
+   a cross-company team, a bug that slipped through in a single-company
+   one), and the "try the other way" nudge only appears while one of the
+   two team setups is still unplayed. Built at talk time, not up front. */
+const TEAM_NAME = { one: 'ทีมบริษัทเดียว', cross: 'ทีมข้ามบริษัท' };
+function talkF6B(lastMode, played) {
+  const L = [];
+  L.push(['ยูนิต 06', lastMode === 'one'
+    ? 'ทีมทดสอบตรวจแล้วผ่าน แต่ลูกค้ายังเจอบั๊กครับ ขั้นตรวจนี้เรียกว่า <b>Reflection</b> ทีมบริษัทเดียวส่งงานถึงกันได้เร็ว แต่คนตรวจกับคนทำมองจากมุมเดียวกัน จุดบอดเลยหลุดไปถึงลูกค้า'
+    : 'เห็นตอนทีมทดสอบตีงานกลับไหมครับ นั่นคือ <b>Reflection</b> คนตรวจมาจากอีกบริษัท เลยเห็นจุดที่ทีมเรามองข้าม']);
+  L.push(['ยูนิต 06', 'ตอนที่ผมแก้โจทย์ข้อหนึ่งก่อนส่งต่อ ผมคิดเองว่าทำได้แต่ไม่ควรทำ นั่นคือ <b>Reasoning</b> แต่ถ้าวันไหนผมโดนหลอก ปุ่มอนุมัติที่คุณกดเมื่อกี้คือสิ่งที่หยุดผมไว้ ส่วนนี้คือ <b>Permission & Safety</b> ของ Harness']);
+  const other = lastMode === 'one' ? 'cross' : 'one';
+  if (!played.has(other)) {
+    L.push(['ยูนิต 06', `ลองกลับไปเล่นอีกรอบแบบ<b>${TEAM_NAME[other]}</b>ดูครับ จะเห็นว่าผลต่างกันตรงไหน`]);
+  }
+  L.push(['ยูนิต 06', 'อ้อ อย่างที่ชั้น 5 ทิ้งท้ายไว้ โมเดลตัวนั้นชื่อ <b>Jev</b> ผมก็ใช้มันช่วยตัดสินใจใน 4 ขั้นตอนที่เพิ่งเห็นนี่แหละครับ เร็วกว่า LLM หลายสิบเท่า ถ้ายังไม่เคยแวะ ลองย้อนไปชั้น 5 แล้วเดินทะลุประตูท้ายชั้นดูครับ']);
+  L.push(['ยูนิต 06', 'คุณเดินครบทั้งหกชั้นแล้วครับ ชั้นบนสุดไม่ได้มาแทนชั้นล่าง ผมยืนอยู่บนทุกชั้นที่คุณผ่านมา ก่อนลง ลองเข้าประตูมุมซ้ายท้ายชั้นดูครับ ข้างในคือรายการว่า AI ที่ลงมือเองได้แบบนี้ถูกโจมตีได้ทางไหนบ้าง']);
+  return L;
+}
 
 let RAMP = null;
 const ramp = () => {
@@ -463,16 +586,21 @@ export async function boot() {
        the same wall material rather than new geometry to fake a frame.
        Centred at x=0, comfortably inside the gap between the two shoji
        windows at x=±3 built just below. */
-    if (i === 4) {
-      const gw = JEV_GATE.w, doorH = JEV_GATE.h, segW = (FW - gw) / 2;
-      for (const sx of [-(gw / 2 + segW / 2), gw / 2 + segW / 2]) {
+    /* floor 6 gets the same kind of doorway for the OWASP room, off to
+       the left (OW_GATE_X) instead of centred — so the two flanking
+       segments are sized from the gate's own x rather than split evenly */
+    const gateX = i === 4 ? 0 : i === 5 ? OW_GATE_X : null;
+    if (gateX !== null) {
+      const gw = JEV_GATE.w, doorH = JEV_GATE.h;
+      const lw = FW / 2 + gateX - gw / 2, rw = FW / 2 - gateX - gw / 2;
+      for (const [segW, sx] of [[lw, -FW / 2 + lw / 2], [rw, FW / 2 - rw / 2]]) {
         const seg = new THREE.Mesh(new RoundedBoxGeometry(segW, 6.2, .5, 2, .05), toon(P.woodDark));
         seg.position.set(sx, y + 3.4, FZ - FD / 2);
         scene.add(ink(seg, .01));
       }
       const headerH = 6.2 - doorH;
       const header = new THREE.Mesh(new RoundedBoxGeometry(gw, headerH, .5, 2, .05), toon(P.woodDark));
-      header.position.set(0, y + 6.5 - headerH / 2, FZ - FD / 2);
+      header.position.set(gateX, y + 6.5 - headerH / 2, FZ - FD / 2);
       scene.add(ink(header, .01));
     } else {
       const wall = new THREE.Mesh(new RoundedBoxGeometry(FW, 6.2, .5, 2, .05), toon(P.woodDark));
@@ -1492,6 +1620,252 @@ export async function boot() {
   /* The only floor whose set IS the lesson: a line painted across the deck
      with the human on one side and the whole AI team on the other. */
   const F6Y = floorY(5) + .35;
+
+  /* ------------------------------------------------- floor 6: OWASP room --- */
+  /* A read-only room for OWASP Top 10 for LLM Applications (2026), reached
+     the same way as the Jev room: a real doorway in floor 6's back wall,
+     F to warp in, its own camera. Where it sits is forced by what is
+     already behind the tower:
+     - Straight behind floor 6 is taken: the Jev room behind floor 5 is
+       12 tall, so it fills that space up past floor 6's deck.
+     - The pagoda roof's lowest tier is a square pyramid (half-side ~11)
+       centred on FZ, and its eave reaches back to z≈-18 just above floor
+       6's height. A room starting at the Jev room's own zNear (-14.6)
+       would have that eave poking through its front third.
+     So the room stands on top of the Jev room's roof (floor OW_Y, clear of
+     the Jev torii beam's top at F5Y+12.91) and starts at z=-19, behind the
+     eave. The walk from the door is only scenery (the crossing is a warp,
+     as with Jev): steps rise along the back wall first, then a plank runs
+     back over the Jev roof to the room. Same 24-wide footprint as Jev,
+     same follow-camera numbers, depth 25.6 instead of 30 because zNear had
+     to move back and zFar stays at the Jev room's -44.6 (the backdrop ring
+     starts at radius ~46). */
+  const OW_Y = F5Y + 13.8;
+  const OW_ROOM = { x0: -12, x1: 12, zNear: -19, zFar: -44.6 };
+  const OW_WALK_NEAR = OW_ROOM.zNear - 7.2;
+  const OW_LAND_Z = -29.5;
+  const OW_DOOR_WALK = { x0: OW_GATE_X - 1.3, x1: OW_GATE_X + 1.3, z0: -12.3, z1: -10.8 };
+  /* the three rings from the teacher's threat diagram, centred deep in the
+     room so the player lands just outside the outer one and walks inward
+     the way an attack travels: entry → amplifier → impact */
+  const OW_C = { x: 0, z: -37 };
+  const OW_R = [7, 3.9, 1.9];
+  const OW_RING_COL = [0x4E8FD6, 0xE0A85A, 0xE0685A];
+  /* [sign index into OWASP_SIGNS, radius, angle from +z in degrees].
+     Signs nearer the centre stand taller so the ones behind are still
+     visible over the ones in front from the raised follow-camera. */
+  const OW_LAYOUT = [
+    [0, 5.6, 0], [3, 5.6, -62], [4, 5.6, 62],
+    [7, 3.8, -28], [8, 3.8, 28], [2, 3.8, -150], [9, 3.8, 150],
+    [1, 1.4, 60], [6, 1.4, -60], [5, 1.4, 180]
+  ];
+  const owSignPos = [];
+  {
+    const RC = OW_RING_COL.map(c => '#' + c.toString(16).padStart(6, '0'));
+    const { x0: rx0, x1: rx1, zNear, zFar } = OW_ROOM;
+    const accent = FLOORS[5].col;
+
+    /* scenery path from the door: a landing just outside, 13 floating steps
+       climbing along the back wall (the backdrop's own floating stairs, so
+       it reads as part of the same world), then a plank over the Jev roof */
+    const landing = new THREE.Mesh(new RoundedBoxGeometry(2.4, .3, 1.6, 2, .04), toon(P.wood));
+    landing.position.set(OW_GATE_X, F6Y - .15, -13.4);
+    scene.add(ink(landing, .012));
+    const stepN = 13, rise = (OW_Y - F6Y) / stepN, run = .86;
+    for (let k = 0; k < stepN; k++) {
+      const st = new THREE.Mesh(new RoundedBoxGeometry(run + .04, .3, 1.4, 2, .03), toon(P.wood));
+      st.position.set(OW_GATE_X + OW_STEP_DIR * (.9 + k * run), F6Y + (k + 1) * rise - .15, -13.5);
+      scene.add(ink(st, .012));
+    }
+    const topX = OW_GATE_X + OW_STEP_DIR * (.9 + (stepN - 1) * run);
+    const pz0 = -12.8, pz1 = zNear + .3;
+    const plank = new THREE.Mesh(new RoundedBoxGeometry(1.6, .3, pz0 - pz1, 2, .03), toon(P.wood));
+    plank.position.set(topX, OW_Y - .15, (pz0 + pz1) / 2);
+    scene.add(ink(plank, .012));
+    for (const dx of [-.8, .8]) {
+      const rail = new THREE.Mesh(new RoundedBoxGeometry(.14, .9, pz0 - pz1, 2, .03), toon(accent));
+      rail.position.set(topX + dx, OW_Y + .45, (pz0 + pz1) / 2);
+      scene.add(ink(rail, .012));
+    }
+    for (let k = 1; k < 4; k++) {
+      const lamp = glowSprite(3, 0xFFCE86, .22);
+      lamp.position.set(OW_GATE_X + OW_STEP_DIR * k * 3, F6Y + k * 1.6 + 1.4, -13.5);
+      scene.add(lamp);
+    }
+
+    /* the room shell, built the way the Jev room is */
+    const platform = new THREE.Mesh(new RoundedBoxGeometry(rx1 - rx0 + .8, .7, zNear - zFar + .8, 2, .07), toon(P.wood));
+    platform.position.set(0, OW_Y - .35, (zNear + zFar) / 2);
+    scene.add(ink(platform, .012));
+    const wallH = 12, wallY = OW_Y + wallH / 2 + .05, wallMat = toon(P.woodDark);
+    const back = new THREE.Mesh(new RoundedBoxGeometry(rx1 - rx0 + .3, wallH, .22, 2, .03), wallMat);
+    back.position.set(0, wallY, zFar);
+    scene.add(ink(back, .012));
+    for (const x of [rx0, rx1]) {
+      const side = new THREE.Mesh(new RoundedBoxGeometry(.22, wallH, zNear - zFar + .3, 2, .03), wallMat);
+      side.position.set(x, wallY, (zFar + zNear) / 2);
+      scene.add(ink(side, .012));
+    }
+    const roof = new THREE.Mesh(new RoundedBoxGeometry(rx1 - rx0 + .6, .22, zNear - zFar + .6, 2, .05), metal(P.brassDark));
+    roof.position.set(0, OW_Y + wallH + .17, (zFar + zNear) / 2);
+    scene.add(ink(roof, .015));
+    const postH = wallH + .5;
+    for (const x of [rx0, rx1]) {
+      const post = new THREE.Mesh(new RoundedBoxGeometry(.55, postH, .55, 2, .04), metal(P.brass));
+      post.position.set(x, OW_Y + postH / 2, zNear - .12);
+      scene.add(ink(post, .015));
+    }
+    const beam = new THREE.Mesh(new RoundedBoxGeometry(rx1 - rx0 + .8, .7, .8, 2, .05), toon(accent));
+    beam.position.set(0, OW_Y + postH + .06, zNear - .12);
+    scene.add(ink(beam, .012));
+
+    /* the rings, flat on the floor: a soft fill per zone plus an outline.
+       The amplifier outline is dashed, as in the source image, because
+       those four risks belong to more than one layer. */
+    OW_R.forEach((r, ri) => {
+      const fill = new THREE.Mesh(new THREE.CircleGeometry(r, 64),
+        new THREE.MeshBasicMaterial({ color: OW_RING_COL[ri], transparent: true, opacity: .1 + ri * .04, depthWrite: false }));
+      fill.rotation.x = -Math.PI / 2;
+      fill.position.set(OW_C.x, OW_Y + .02 + ri * .004, OW_C.z);
+      scene.add(fill);
+      const segs = ri === 1 ? 36 : 1;
+      for (let k = 0; k < segs; k++) {
+        const span = ri === 1 ? (Math.PI * 2 / segs) * .55 : Math.PI * 2;
+        const band = new THREE.Mesh(new THREE.RingGeometry(r - .09, r + .09, 48, 1, (Math.PI * 2 / segs) * k, span),
+          new THREE.MeshBasicMaterial({ color: OW_RING_COL[ri] }));
+        band.rotation.x = -Math.PI / 2;
+        band.position.set(OW_C.x, OW_Y + .04 + ri * .004, OW_C.z);
+        scene.add(band);
+      }
+    });
+    /* zone names written on the floor, each just inside its own band on
+       the right-hand side (90°), a gap no sign occupies */
+    OW_RING.forEach((name, ri) => {
+      const S = surface(300, 80);
+      S.ctx.textAlign = 'center';
+      S.ctx.font = `700 46px ${TH}`; S.ctx.fillStyle = RC[ri];
+      S.ctx.fillText(`${ri + 1} ${name}`, S.w / 2, 56);
+      S.tex.needsUpdate = true;
+      const lb = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .7),
+        new THREE.MeshBasicMaterial({ map: S.tex, transparent: true, depthWrite: false }));
+      lb.rotation.x = -Math.PI / 2;
+      const r = ri === 2 ? 0 : (OW_R[ri] + OW_R[ri + 1]) / 2;
+      lb.position.set(ri === 2 ? 0 : OW_C.x + r, OW_Y + .06, ri === 2 ? OW_C.z + .2 : OW_C.z);
+      scene.add(lb);
+    });
+
+    /* the ten signs: a post and a panel facing the doorway (+z) */
+    const wrap = (c, text, maxW) => {
+      const words = text.split(' '), out = [];
+      let cur = '';
+      for (const w of words) {
+        const t = cur ? cur + ' ' + w : w;
+        if (c.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t;
+      }
+      if (cur) out.push(cur);
+      return out;
+    };
+    OW_LAYOUT.forEach(([si, r, deg]) => {
+      const sg = OWASP_SIGNS[si];
+      const a = deg * Math.PI / 180;
+      const x = OW_C.x + r * Math.sin(a), z = OW_C.z + r * Math.cos(a);
+      const lift = [0, 1, 2][sg.ring] * .9;
+      const S = surface(360, 200);
+      const c = S.ctx;
+      roundRect(c, 4, 4, S.w - 8, S.h - 8, 18);
+      c.fillStyle = '#1A1410'; c.fill();
+      c.strokeStyle = RC[sg.ring]; c.lineWidth = 6; c.stroke();
+      c.textAlign = 'center';
+      c.font = `700 30px ${TH}`; c.fillStyle = RC[sg.ring];
+      c.fillText(sg.id, S.w / 2, 46);
+      c.font = `700 34px ${TH}`; c.fillStyle = '#F2EEE4';
+      const lines = wrap(c, sg.t, S.w - 40);
+      lines.forEach((ln, li) => c.fillText(ln, S.w / 2, 98 + li * 40 - (lines.length - 1) * 14));
+      c.font = `500 22px ${TH}`; c.fillStyle = 'rgba(242,238,228,.6)';
+      c.fillText(OW_RING[sg.ring], S.w / 2, 182);
+      S.tex.needsUpdate = true;
+      const postHt = 1.1 + lift;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, postHt, 6), new THREE.MeshBasicMaterial({ color: 0x4A3324 }));
+      post.position.set(x, OW_Y + postHt / 2, z - .05);
+      scene.add(post);
+      const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.98, 1.1),
+        new THREE.MeshBasicMaterial({ map: S.tex, transparent: true }));
+      panel.position.set(x, OW_Y + postHt + .5, z);
+      scene.add(panel);
+      const gl = glowSprite(2.6, OW_RING_COL[sg.ring], .16);
+      gl.position.set(x, OW_Y + .8, z);
+      scene.add(gl);
+      owSignPos[si] = new THREE.Vector3(x, OW_Y, z);
+    });
+
+    /* the header on the back wall: the official list name, why it applies
+       to agents too, and the pointer to the separate agentic list */
+    const H = surface(900, 470);
+    const hc = H.ctx;
+    roundRect(hc, 6, 6, H.w - 12, H.h - 12, 26);
+    hc.fillStyle = '#1A1410'; hc.fill();
+    hc.strokeStyle = '#9FD0FF'; hc.lineWidth = 6; hc.stroke();
+    hc.textAlign = 'center';
+    hc.font = `700 54px ${TH}`; hc.fillStyle = '#F2EEE4';
+    hc.fillText('OWASP Top 10 for LLM Applications', H.w / 2, 92);
+    hc.font = `600 38px ${TH}`; hc.fillStyle = '#9FD0FF';
+    hc.fillText('ฉบับปี 2026', H.w / 2, 146);
+    hc.font = `500 32px ${TH}`; hc.fillStyle = 'rgba(242,238,228,.88)';
+    hc.fillText('การโจมตีไหลเข้าหาใจกลาง การป้องกันดันออกไปข้างนอก', H.w / 2, 214);
+    hc.fillText('ใช้กับ Agent ด้วย เพราะทุก Agent มี LLM อยู่ข้างใน', H.w / 2, 262);
+    hc.font = `400 26px ${TH}`; hc.fillStyle = 'rgba(242,238,228,.65)';
+    hc.fillText('ภัยที่เกิดเฉพาะกับ Agent มีรายการแยกอีกชุด:', H.w / 2, 318);
+    hc.fillText('OWASP Top 10 for Agentic Applications', H.w / 2, 354);
+    roundRect(hc, 240, 384, 420, 54, 27);
+    hc.fillStyle = '#9FD0FF'; hc.fill();
+    hc.font = `700 28px ${TH}`; hc.fillStyle = '#1A1410';
+    hc.fillText('เดินไปที่ป้าย แล้วกด E เพื่ออ่าน', H.w / 2, 421);
+    H.tex.needsUpdate = true;
+    const header = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 5),
+      new THREE.MeshBasicMaterial({ map: H.tex, transparent: true }));
+    header.position.set(0, OW_Y + 5.4, zFar + .13);
+    scene.add(header);
+
+    scene.add((() => { const g2 = glowSprite(13, accent, .18); g2.position.set(0, OW_Y + 3.4, zFar + 2); return g2; })());
+    for (const gx of [-7.5, 7.5]) {
+      for (const f of [.3, .65]) {
+        const gl = glowSprite(7, accent, .1);
+        gl.position.set(gx, OW_Y + 2.6, zFar + (zNear - zFar) * f);
+        scene.add(gl);
+      }
+    }
+
+    /* the nameplate over floor 6's doorway, facing into the hall */
+    const WS = surface(360, 170);
+    const wc = WS.ctx;
+    roundRect(wc, 3, 3, WS.w - 6, WS.h - 6, 12);
+    wc.fillStyle = '#1A1410'; wc.fill();
+    wc.strokeStyle = '#9FD0FF'; wc.lineWidth = 3; wc.stroke();
+    wc.textAlign = 'center';
+    wc.font = `700 30px ${TH}`; wc.fillStyle = '#F2EEE4';
+    wc.fillText('OWASP Top 10', WS.w / 2, 46);
+    wc.font = `600 19px ${TH}`; wc.fillStyle = '#9FD0FF';
+    wc.fillText('for LLM Applications (2026)', WS.w / 2, 76);
+    wc.font = `400 17px ${TH}`; wc.fillStyle = 'rgba(242,238,228,.8)';
+    wc.fillText('การโจมตีไหลเข้าหาใจกลาง', WS.w / 2, 108);
+    wc.fillText('การป้องกันดันออกไปข้างนอก', WS.w / 2, 132);
+    wc.font = `600 17px ${TH}`; wc.fillStyle = '#9FD0FF';
+    wc.fillText('กด F เพื่อเข้าห้อง', WS.w / 2, 158);
+    WS.tex.needsUpdate = true;
+    const waySign = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.04),
+      new THREE.MeshBasicMaterial({ map: WS.tex, transparent: true }));
+    waySign.position.set(OW_GATE_X, F6Y + 4.75, FZ - FD / 2 + .4);
+    scene.add(waySign);
+
+    /* floating backdrop pieces are placed at random around a ring that
+       starts near this room's back corners; hide any whose resting spot
+       lands inside (or hugging) the room so nothing pokes through a wall */
+    drift.forEach(d => {
+      const q = d.o.position;
+      if (q.x > rx0 - 5 && q.x < rx1 + 5 && q.z < zNear + 5 && q.z > zFar - 6
+        && q.y > OW_Y - 4 && q.y < OW_Y + wallH + 5) d.o.visible = false;
+    });
+  }
   const CREW = [
     { k: 'ux', name: 'นักออกแบบ', en: 'UX/UI', col: 0xE07A9A },
     { k: 'fe', name: 'ทีมหน้าบ้าน', en: 'Frontend', col: 0x4E8FD6 },
@@ -2092,6 +2466,21 @@ export async function boot() {
   const mkJevExit = marker('กด F ออกจากห้อง', '#D8CFFF');
   mkJevExit.position.set(0, F5Y + 3.3, JEV_WALK_NEAR - .3);
   scene.add(mkJevExit);
+  /* OWASP room: door, exit, and one shared "read this sign" marker that
+     moves to whichever sign is nearest (ten fixed markers would crowd a
+     ring layout this tight) */
+  const mkOwDoor = marker('กด F เข้าห้อง OWASP', '#9FD0FF');
+  /* drawn over everything: from the follow camera the floor's own board
+     still covers part of the doorway */
+  mkOwDoor.material.depthTest = false;
+  mkOwDoor.renderOrder = 5;
+  mkOwDoor.position.set(OW_GATE_X, F6Y + 2.7, -11.5);
+  scene.add(mkOwDoor);
+  const mkOwExit = marker('กด F ออกจากห้อง', '#9FD0FF');
+  mkOwExit.position.set(0, OW_Y + 3.3, OW_WALK_NEAR - .3);
+  scene.add(mkOwExit);
+  const mkOwSign = marker('กด E อ่านป้ายนี้', '#9FD0FF');
+  scene.add(mkOwSign);
   const mkLead = marker('กด E เพื่อคุย', '#9FD0FF');
   mkLead.position.set(-4.4, F6Y + 4.7, FZ - 1.5);
   scene.add(mkLead);
@@ -2147,6 +2536,8 @@ export async function boot() {
      and JEV_WARP_MS further down. Gates which side of the doorway the
      movement clamp treats as "in bounds" this frame. */
   let jevIn = false;
+  /* the same flag for the OWASP room behind floor 6 (see OW_ROOM) */
+  let owIn = false;
   /* set by jevWarp(); consumed by step()'s camera block on the next frame
      to place the camera outright instead of easing into position */
   let camSnap = false;
@@ -2319,7 +2710,9 @@ export async function boot() {
           ? `<div class="blk-list">${b.list.map(([lb, ds]) => `<div class="blk-item"><b>${lb}</b><span>${ds}</span></div>`).join('')}</div>`
           : `<p>${b.p}</p>`
       }</div>`).join('');
-    document.getElementById('docs-next').innerHTML = d.next;
+    const nx = document.getElementById('docs-next');
+    nx.innerHTML = d.next || '';
+    nx.style.display = d.next ? '' : 'none';
     ui.docs.classList.add('on');
     if (mode === 'walk') mode = 'docs';
     if (i === 0) {
@@ -2344,13 +2737,13 @@ export async function boot() {
      flag is needed. 320ms comfortably clears #fade's own .24s CSS
      transition before the teleport happens out of sight. */
   const JEV_WARP_MS = 320;
-  function jevWarp(x, z, after) {
+  function jevWarp(x, z, after, y = F5Y) {
     if (mode === 'warp') return;
     keys.clear();
     mode = 'warp';
     ui.fade.classList.add('on');
     setTimeout(() => {
-      player.position.set(x, F5Y, z);
+      player.position.set(x, y, z);
       look.yaw = 0; look.pitch = Math.max(0, look.pitch);
       /* the camera is smoothed, so without this it spends the second
          after the fade lifts *gliding* from wherever it was to where it
@@ -2379,6 +2772,16 @@ export async function boot() {
   function jevWarpOut() {
     jevIn = false;
     jevWarp(0, -9.5, null);
+  }
+  /* the OWASP room reuses the Jev warp (fade, snap, camera snap); it lands
+     the player just outside the outer ring, facing in */
+  function owWarpIn() {
+    owIn = true;
+    jevWarp(0, OW_LAND_Z, () => toast('เข้ามาในห้อง OWASP แล้วครับ เดินไปที่ป้าย แล้วกด E เพื่ออ่าน จะออกให้เดินกลับมาทางเข้าแล้วกด F', 'ok'), OW_Y);
+  }
+  function owWarpOut() {
+    owIn = false;
+    jevWarp(OW_GATE_X, -9.5, null, F6Y);
   }
 
   /* full-screen rules: readable at any distance, unlike the 3D board */
@@ -2454,14 +2857,14 @@ export async function boot() {
     },
     6: {
       lead: 'สรุปชั้น 6 จบหอคอย',
-      h: 'Agentic AI = รับเป้าหมายมาแล้วจัดการเองจนจบ ไม่ใช่แค่ตอบกลับ',
+      h: 'Agent = Model + Harness รับเป้าหมายมาแล้วลงมือเองจนจบ',
       terms: [
-        ['Agentic AI', 'Workflow ของ Multi-Agent โดย Agentic คือ Manager ส่วน Agent แต่ละตัวคือ Engineer'],
-        ['Planning Pattern', 'แตกงานเป็น Task แล้ว Replan จน Optimized ก่อนลงมือ'],
-        ['Tool Use Pattern', 'เลือก Tool ที่เหมาะสมกับ Goal ที่รับเข้ามา แล้วดำเนินการต่อจนสำเร็จ'],
-        ['MultiAgent Pattern', 'ส่งให้ Agents ในทีมจัดการกันเองจนได้ Outcome ออกมา'],
-        ['Reflection Pattern', 'ตรวจ Outcome จนมั่นใจก่อนค่อย Response กลับ ตอนทีมทดสอบตีงานกลับนั่นเอง'],
-        ['Reasoning', 'คิดเป็นเหตุเป็นผล พร้อมคุณธรรม จริยธรรม และความเข้าใจคน ให้ใกล้เคียงการตัดสินใจของมนุษย์'],
+        ['Harness', 'ส่วนที่ห่อ Model ไว้ ทั้งเครื่องมือ กฎ และการทำงานวนจนเสร็จ ทำให้ Model ลงมือทำงานได้'],
+        ['Agentic AI', 'ทีมของ Agent ที่มี Manager รับ Goal แล้วแตกงานให้ลูกทีม'],
+        ['Design Patterns', 'Planning วางแผนใหม่จนดีที่สุด, Tool Use เลือกเครื่องมือ, MultiAgent แบ่งงาน, Reflection ตรวจก่อนส่ง'],
+        ['Orchestrator', 'บทบาทของคนกระจายงานแล้วรวมผล จัดทีมได้ทั้งแบบบริษัทเดียวและข้ามบริษัท'],
+        ['Reasoning', 'Model คิดเองว่าทำได้แล้วควรทำไหม โดยใช้ทั้งเหตุผลและจริยธรรม'],
+        ['Permission & Safety', 'กฎของ Harness ที่ให้คนอนุมัติก่อนแตะของจริง เผื่อ Model คิดพลาดหรือโดนหลอก'],
         ['ครบทั้งหอคอย', 'ชั้นในสุดไม่ได้มาแทนชั้นนอก แต่เป็นชั้นนอกที่ถูกเพิ่มความสามารถเข้าไปเรื่อย ๆ']
       ]
     }
@@ -3159,11 +3562,11 @@ export async function boot() {
     {
       id: 'pay',
       label: 'อยากให้ลูกค้าจ่ายเงินผ่านมือถือได้',
-      sub: 'แตะตั้งแต่หน้าจอ ระบบตัดเงิน ไปจนถึงความปลอดภัย',
+      sub: 'แตะตั้งแต่หน้าจอ การรับเงิน ไปจนถึงความปลอดภัย',
       bench: ['ops', 'data'],
       tasks: [
         { who: 'ux', t: 'ออกแบบหน้าจ่ายเงินให้กดง่าย', tool: 'เครื่องมือออกแบบ' },
-        { who: 'be', t: 'ต่อระบบตัดเงินกับธนาคาร', tool: 'API ธนาคาร + ฐานข้อมูล' },
+        { who: 'be', t: 'เชื่อมแอปกับธนาคารเพื่อรับเงิน', tool: 'API ธนาคาร + ฐานข้อมูล' },
         { who: 'sec', t: 'ปิดช่องโหว่ตอนโอนเงิน', tool: 'มาตรฐานความปลอดภัยการชำระเงิน' },
         { who: 'be', t: 'เก็บข้อมูลลูกค้าเท่าที่จำเป็น', tool: 'นโยบายเก็บข้อมูลขั้นต่ำ', raw: 'เก็บข้อมูลการใช้จ่ายลูกค้าไว้ทั้งหมด' },
         { who: 'fe', t: 'ทำหน้าจอฝั่งผู้ใช้', tool: 'ชุดคอมโพเนนต์' },
@@ -3171,7 +3574,8 @@ export async function boot() {
       ],
       raw: [4, 1, 0, 5, 3, 2],
       note: 'ออกแบบต้องมาก่อนทำหน้าจอ และความปลอดภัยต้องเสร็จก่อนทดสอบ',
-      bug: { by: 'qa', to: 'be', text: 'จ่ายเงินสำเร็จ แต่ลูกค้าไม่ได้ใบเสร็จ', fix: 'เพิ่มการส่งใบเสร็จหลังตัดเงินสำเร็จ' }
+      bug: { by: 'qa', to: 'be', text: 'จ่ายเงินสำเร็จ แต่ลูกค้าไม่ได้ใบเสร็จ', fix: 'เพิ่มการส่งใบเสร็จหลังรับเงินสำเร็จ' },
+      ask: { i: 1, h: 'ทีมหลังบ้านขอเปิดหน้าจ่ายเงินให้ลูกค้าใช้', p: 'ถ้าอนุมัติ ลูกค้าจะเริ่มจ่ายเงินจริงผ่านแอปได้ตั้งแต่ตอนนี้' }
     },
     {
       id: 'scale',
@@ -3181,14 +3585,15 @@ export async function boot() {
       tasks: [
         { who: 'data', t: 'หาจุดที่ระบบตัน', tool: 'เครื่องมือวัดภาระระบบ' },
         { who: 'be', t: 'ปรับคำสั่งฐานข้อมูลให้เร็วขึ้น', tool: 'ดัชนีฐานข้อมูล' },
-        { who: 'ops', t: 'ขยายเครื่องอัตโนมัติตามภาระ', tool: 'ระบบขยายเครื่องอัตโนมัติ' },
+        { who: 'ops', t: 'เพิ่มเซิร์ฟเวอร์ให้ทันตอนคนใช้เยอะ', tool: 'ระบบเพิ่มเซิร์ฟเวอร์อัตโนมัติ' },
         { who: 'data', t: 'เก็บ log เฉพาะที่ใช้หาคอขวด', tool: 'นโยบายเก็บข้อมูลขั้นต่ำ', raw: 'เก็บ log ทุกคลิกของผู้ใช้ไว้วิเคราะห์' },
         { who: 'fe', t: 'ลดของที่หน้าเว็บต้องโหลด', tool: 'แคชฝั่งผู้ใช้' },
         { who: 'qa', t: 'ยิงทดสอบโหลดจริง', tool: 'เครื่องมือทดสอบโหลด' }
       ],
       raw: [2, 5, 0, 4, 1, 3],
       note: 'ต้องรู้ก่อนว่าตันตรงไหนถึงจะแก้ถูก และทดสอบโหลดต้องอยู่ท้ายสุด',
-      bug: { by: 'qa', to: 'be', text: 'รับโหลดได้ แต่พอคนเยอะจริง ตะกร้าสินค้าหาย', fix: 'ล็อกข้อมูลตะกร้าให้ถูกตัวตอนเขียนพร้อมกัน' }
+      bug: { by: 'qa', to: 'be', text: 'รับโหลดได้ แต่พอคนเยอะจริง ตะกร้าสินค้าหาย', fix: 'ล็อกข้อมูลตะกร้าให้ถูกตัวตอนเขียนพร้อมกัน' },
+      ask: { i: 1, h: 'ทีมหลังบ้านขอแก้ฐานข้อมูลตัวจริง', p: 'ถ้าอนุมัติ จะแก้ที่เก็บคำสั่งซื้อของลูกค้าที่ใช้งานอยู่ ถ้าแก้พลาด คำสั่งซื้ออาจหาย' }
     },
     {
       id: 'notify',
@@ -3205,7 +3610,8 @@ export async function boot() {
       ],
       raw: [1, 4, 5, 0, 2, 3],
       note: 'ต้องรู้ก่อนว่าจะส่งให้ใครถึงจะออกแบบได้ และหน้าตั้งค่าต้องมาก่อนทดสอบ',
-      bug: { by: 'qa', to: 'be', text: 'ส่งตรงเวลา แต่ส่งซ้ำคนเดิมสามรอบ', fix: 'กันไม่ให้คิวงานส่งซ้ำคนเดิม' }
+      bug: { by: 'qa', to: 'be', text: 'ส่งตรงเวลา แต่ส่งซ้ำคนเดิมสามรอบ', fix: 'กันไม่ให้คิวงานส่งซ้ำคนเดิม' },
+      ask: { i: 2, h: 'ทีมหลังบ้านขอเปิดระบบส่งแจ้งเตือน', p: 'ถ้าอนุมัติ ข้อความจะเข้ามือถือลูกค้าจริงตามรายชื่อที่เลือกไว้' }
     }
   ];
   const CREW_BY_KEY = {};
@@ -3213,6 +3619,19 @@ export async function boot() {
 
   let agnGoal = null, agnStep = -1, agnRunning = false, agnFinished = false;
   let agnEverFinished = false, agnPlainOn = false, agnAwaitingNext = false;
+  /* how the team is staffed this run (picked before the goal): 'one' =
+     everyone from one company, 'cross' = the tester comes from another
+     company. agnLastMode/agnModesPlayed feed ยูนิต 06's wrap-up (talkF6B). */
+  let agnMode = 'one', agnLastMode = 'one';
+  const agnModesPlayed = new Set();
+  /* a scene that finished its timeline while the approval is still open
+     parks its settle step here; approving runs it */
+  let agnPendingSettle = null;
+  const agnCross = () => agnMode === 'cross';
+  /* which company a crew member belongs to in a cross-company run: only
+     the tester comes from outside, which is the whole point of the setup
+     (someone who did not build it checks it) */
+  const agnCo = k => (agnCross() && k === 'qa') ? 'B' : 'A';
   /* one persistent one-line result per track node — set once when that
      node's scene settles, never overwritten by a later node the way
      #agn-status is. This is what makes the track read like a diagram
@@ -3228,18 +3647,26 @@ export async function boot() {
   function agnAt(ms, fn) { agnSeq.push(setTimeout(fn, ms)); }
 
   function agnFresh() {
-    return { shown: [], order: null, moved: false, ethic: false, tools: false, meeting: false, flown: [], busy: [], done: [], flag: null, verdict: null };
+    return { shown: [], order: null, moved: false, ethic: false, tools: false, meeting: false, flown: [], busy: [], done: [], flag: null, verdict: null, ask: null, hz: '', meter: false };
   }
 
   function agnGoalsRender() {
     agnAwaitingNext = false;
     agnNodeCaption = ['', '', '', ''];
     const box = document.getElementById('agn-goals');
-    box.innerHTML = AGN_GOALS.map((g, i) =>
-      `<button data-i="${i}"><b>${g.label}</b><span>${g.sub}</span></button>`).join('');
+    const modeBtn = (k, b, sub) => `<button class="mode${agnMode === k ? ' on' : ''}" data-m="${k}" aria-pressed="${agnMode === k}">`
+      + `<b>${b}</b><span>${sub}</span></button>`;
+    box.innerHTML = '<p class="agn-pick-h">จัดทีมแบบไหน</p><div class="agn-modes">'
+      + modeBtn('one', 'ทีมบริษัทเดียว', 'ทุกคนมาจากบริษัทเดียวกัน ส่งงานถึงกันได้เลย')
+      + modeBtn('cross', 'ทีมข้ามบริษัท', 'ทีมทดสอบมาจากอีกบริษัท งานต้องแปลงก่อนส่งข้ามไป')
+      + '</div><p class="agn-pick-h">ส่งโจทย์ให้ทีม</p>'
+      + AGN_GOALS.map((g, i) =>
+        `<button data-i="${i}"><b>${g.label}</b><span>${g.sub}</span></button>`).join('');
     box.onclick = ev => {
       const b = ev.target.closest('button');
-      if (b) agnBegin(AGN_GOALS[+b.dataset.i]);
+      if (!b) return;
+      if (b.dataset.m) { agnMode = b.dataset.m; agnGoalsRender(); return; }
+      agnBegin(AGN_GOALS[+b.dataset.i]);
     };
     document.getElementById('agn-pick').style.display = '';
     document.getElementById('agn-flow').style.display = 'none';
@@ -3265,6 +3692,7 @@ export async function boot() {
     const stage = document.getElementById('agn-stage');
     const half = Math.ceil(CREW.length / 2);
     const seat = c => `<div class="agn-mem" data-k="${c.k}" style="--c:${hex(c.col)}">`
+      + (agnCross() ? `<em class="co co-${agnCo(c.k)}">บริษัท ${agnCo(c.k)}</em>` : '')
       + `<b>${c.name} <i>${c.en}</i></b><span class="job"></span></div>`;
     stage.innerHTML = '<div class="agn-round" id="agn-round">'
       + `<div class="agn-side">${CREW.slice(0, half).map(seat).join('')}</div>`
@@ -3288,7 +3716,11 @@ export async function boot() {
     agnVerdictEl = document.createElement('div');
     agnVerdictEl.className = 'agn-verdict';
     agnVerdictEl.style.display = 'none';
-    stage.appendChild(agnVerdictEl);
+    /* outside the scrolling stage, right above the text box: the seats
+       are tall enough to push anything at the stage's foot out of view,
+       and the approval ask must never be scrolled away */
+    stage.parentNode.querySelectorAll(':scope > .agn-verdict').forEach(el => el.remove());
+    stage.parentNode.appendChild(agnVerdictEl);
     agnMems = {};
     stage.querySelectorAll('.agn-mem').forEach(el => { agnMems[el.dataset.k] = el; });
   }
@@ -3317,6 +3749,15 @@ export async function boot() {
      (persistent) rather than being replaced by whatever agn-status prose
      is currently saying, so scanning left-to-right after a run tells the
      whole story on its own — an actual diagram, not a status line. */
+  /* the Harness label sits in the active step's caption line: that line
+     is reserved on every step and stays empty until the step finishes,
+     so the label costs no height and is replaced by the result caption */
+  function agnHzSync() {
+    const cap = document.querySelector('#agn-track .agn-node.active .cap');
+    if (!cap || agnNodeCaption[agnStep]) return;
+    cap.innerHTML = (A && A.hz) || '';
+    cap.classList.toggle('hz', !!(A && A.hz));
+  }
   function agnTrackRender() {
     const used = agnGoal ? agnUsed() : [];
     const bug = agnGoal ? agnGoal.bug : null;
@@ -3337,6 +3778,9 @@ export async function boot() {
           const cls = A && A.done.includes(k) ? 'done' : A && A.busy.includes(k) ? 'busy' : '';
           return `<span class="chip ${cls}" style="--c:${hex(c.col)};--tc:${textOn(c.col)}">${c.k.toUpperCase()}</span>`;
         }).join('')}</div></div>`;
+      } else if (i === 3 && bug && !agnCross()) {
+        mini = `<div class="mini loop solo"><div class="stem"></div><div class="row">`
+          + `<span class="chip by">${bug.by.toUpperCase()}</span><span class="solo-t">ตรวจกันเอง</span></div></div>`;
       } else if (i === 3 && bug) {
         /* Reflection shows the two roles it actually bounced between */
         const vk = A && A.verdict ? A.verdict.k : '';
@@ -3352,6 +3796,7 @@ export async function boot() {
         + `<div class="agn-box"><b><i class="chk"></i>${s.b}</b><span class="sub">${s.s}</span></div>`
         + `<p class="cap">${agnNodeCaption[i]}</p>${mini}</div>${arrow}`;
     }).join('');
+    agnHzSync();
   }
 
   /* one line in the game text box, optionally with whoever is saying it
@@ -3414,12 +3859,15 @@ export async function boot() {
     /* agnFinished keeps agnStep at 3, so without it this card would stay
        parked over whoever last held the work once the run is over — it is
        a beat inside Reflection, not part of the finished summary */
-    if (agnStep !== 3 || !bug || agnPlainOn || agnFinished) { el.classList.remove('on'); return; }
+    /* A.meter: the plain-Agent contrast has ended (it clears agnPlainOn
+       but leaves agnStep at 3); nobody checked anything in that run */
+    if (agnStep !== 3 || !bug || agnPlainOn || agnFinished || !agnCross() || (A && A.meter)) { el.classList.remove('on'); return; }
     const good = !!(A.verdict && A.verdict.k === 'good');
     const atTo = A.flag === bug.by || A.busy.includes(bug.to);
     const holder = atTo ? bug.to : bug.by;
-    el.innerHTML = `<span class="who">${CREW_BY_KEY[holder].name}</span>`
-      + `<span>${good ? 'แก้แล้ว ตรวจซ้ำผ่าน' : atTo ? bug.fix : bug.text}</span>`;
+    el.innerHTML = `<span class="who">${CREW_BY_KEY[holder].name} · บริษัท ${agnCo(holder)}</span>`
+      + `<span>${good ? 'แก้แล้ว ตรวจซ้ำผ่าน' : atTo ? bug.fix : bug.text}</span>`
+      + (good ? '' : '<span class="env-note">✉ แปลงงานให้อีกบริษัทอ่านได้ก่อนส่ง</span>');
     el.classList.toggle('good', good);
     el.classList.add('on');
     const table = document.getElementById('agn-mid');
@@ -3446,6 +3894,7 @@ export async function boot() {
       el.classList.toggle('moved', !!A.moved && agnGoal.raw.indexOf(i) !== pos);
       el.classList.toggle('tooled', !!A.tools);
       el.classList.toggle('flown', A.flown.includes(i));
+      el.classList.toggle('env', agnCo(tk.who) === 'B');
       /* a flown token keeps the transform/opacity agnFlyCards() gave it —
          skip it here, or every later agnPaint() would drag it back onto
          the table and undo the flight */
@@ -3486,8 +3935,9 @@ export async function boot() {
           .filter(o => o.t.who === c.k && A.shown.includes(o.i));
         job.innerHTML = !used ? 'ไม่ถูกเรียกในงานนี้'
           : !mine.length ? 'รอรับงาน'
-            : mine.map(({ t }) => (t.raw && A.ethic ? `<s>${t.raw}</s> ${t.t}` : t.raw || t.t)
-              + (A.tools ? ` <i>→ ${t.tool}</i>` : '')).join('<br>');
+            : mine.map(({ t, i }) => (t.raw && A.ethic ? `<s>${t.raw}</s> ${t.t}` : t.raw || t.t)
+              + (A.tools ? ` <i>→ ${t.tool}</i>` : '')
+              + (agnGoal.ask && agnGoal.ask.i === i && A.ask && A.ask !== 'ok' ? ' <em class="wait">รออนุมัติ</em>' : '')).join('<br>');
       }
       const d = desks[c.k];
       if (d) { d.on = used; d.busy = A.busy.includes(c.k); }
@@ -3497,6 +3947,8 @@ export async function boot() {
       agnVerdictEl.className = 'agn-verdict ' + (A.verdict.k || '');
       agnVerdictEl.innerHTML = `<b>${A.verdict.h}</b><span>${A.verdict.p}</span>`;
     } else agnVerdictEl.style.display = 'none';
+    agnHzSync();
+    agnMeterRender();
     agnBugRender();
     if (paintMC) {
       paintMC(agnFinished ? 'ส่งงานแล้ว' : agnRunning ? (AGN_TRACK[agnStep] || AGN_TRACK[0]).b : 'Mission Control',
@@ -3558,18 +4010,34 @@ export async function boot() {
     },
     {
       dur: 3200,
-      seed() { A.tools = true; },
+      seed() { A.tools = true; A.ask = 'ok'; },
       run() {
         agnSay('เลือก <b>Tool</b> ให้แต่ละงาน โผล่ที่ที่นั่งของแต่ละคน '
           + agnBenchNames() + 'ไม่ถูกเรียก เพราะงานนี้ไม่ต้องใช้');
-        agnAt(400, () => { A.tools = true; agnPaint(); });
+        agnAt(400, () => { A.tools = true; A.hz = 'Harness: เลือกเครื่องมือ <i>(Tools)</i>'; agnPaint(); });
+        /* the one moment in the run that touches something real for a
+           customer: the Harness stops and hands the decision to the
+           human. The scene cannot settle until it is approved (see
+           agnRunScene), so nothing downstream starts without it. */
+        agnAt(1700, () => {
+          const ask = agnGoal.ask;
+          A.ask = 'pending';
+          A.hz = 'Harness: ขออนุมัติก่อนแตะของจริง <i>(Permission & Safety)</i>';
+          A.verdict = { k: 'ask', h: ask.h, p: ask.p };
+          agnSay('งานนี้แตะของจริงของลูกค้า <b>Harness ให้หยุดรอคนอนุมัติก่อน</b> Agent ข้ามขั้นนี้เองไม่ได้', '', 'be');
+          agnPaint();
+          agnActs();
+        });
       }
     },
     {
       dur: 4400,
       seed() { A.tools = true; A.busy = []; A.done = agnUsed(); A.flown = agnGoal.tasks.map((_, i) => i); },
       run() {
-        agnSay('งานถูกส่งถึงทุกคน<b>พร้อมกัน</b> ไม่ใช่ทีละคน หัวหน้าทีมไม่ต้องจิ้มทีละงาน');
+        A.verdict = null;
+        A.hz = 'Harness: แบ่งงานให้ลูกทีม <i>(Sub-Agent)</i>';
+        agnSay('งานถูกส่งถึงทุกคน<b>พร้อมกัน</b> ไม่ใช่ทีละคน หัวหน้าทีมไม่ต้องจิ้มทีละงาน'
+          + (agnCross() ? ' งานที่ส่งไปทีมทดสอบ (บริษัท B) ต้อง<b>แปลงให้อีกบริษัทอ่านได้ก่อนส่ง</b>' : ''));
         A.busy = agnUsed();
         agnPaint();
         /* each member's card(s) leave the table for their own seat the
@@ -3584,13 +4052,33 @@ export async function boot() {
       }
     },
     {
-      dur: 6900,
+      /* single-company: the tester is from the same company as the
+         builder, checks, finds nothing, and the bug only surfaces after
+         delivery (agnFinish shows the customer's report). Cross-company:
+         the outside tester catches it and it loops back for a fix. */
+      get dur() { return agnCross() ? 6900 : 3400; },
       seed() {
         A.tools = true; A.busy = []; A.done = agnUsed(); A.flag = null;
-        A.verdict = { k: 'good', h: 'ตรวจผ่าน ส่งงานได้', p: 'แก้แล้วตรวจซ้ำจนผ่าน หัวหน้าทีมถึงตัดสินใจส่ง' };
+        A.verdict = agnCross()
+          ? { k: 'good', h: 'ตรวจผ่าน ส่งงานได้', p: 'แก้แล้วตรวจซ้ำจนผ่าน หัวหน้าทีมถึงตัดสินใจส่ง' }
+          : { k: 'good', h: 'ตรวจผ่าน ส่งงานได้', p: 'ทีมทดสอบตรวจแล้วไม่เจออะไร' };
       },
       run() {
         const bug = agnGoal.bug;
+        A.hz = '';
+        if (!agnCross()) {
+          A.busy = [bug.by]; A.done = agnUsed().filter(k => k !== bug.by);
+          A.verdict = { k: '', h: CREW_BY_KEY[bug.by].name + 'กำลังตรวจงาน', p: 'ได้ผลลัพธ์แล้ว แต่ยังไม่ส่ง' };
+          agnSay('กำลังตรวจงานที่ทีมประกอบเสร็จ', '', bug.by);
+          agnPaint();
+          agnAt(1700, () => {
+            A.busy = []; A.done = agnUsed();
+            A.verdict = { k: 'good', h: 'ตรวจผ่าน ส่งงานได้', p: 'ทีมทดสอบตรวจแล้วไม่เจออะไร' };
+            agnSay('ตรวจแล้วผ่าน หัวหน้าทีมส่งงาน', 'ok', bug.by);
+            agnPaint();
+          });
+          return;
+        }
         const byName = CREW_BY_KEY[bug.by].name, toName = CREW_BY_KEY[bug.to].name;
         A.busy = [bug.by]; A.done = agnUsed().filter(k => k !== bug.by);
         A.verdict = { k: '', h: byName + 'กำลังตรวจงาน', p: 'ได้ผลลัพธ์แล้ว แต่ยังไม่ส่ง' };
@@ -3599,10 +4087,11 @@ export async function boot() {
         agnAt(1600, () => {
           A.busy = []; A.flag = bug.by;
           A.verdict = { k: 'bad', h: 'ยังส่งไม่ได้', p: bug.text };
-          agnSay('เจอปัญหา <b>ตีกลับไปที่' + toName + '</b> ไม่ส่งออกไปทั้งอย่างนี้', 'bad', bug.by);
+          agnSay('คนตรวจมาจากอีกบริษัท เลยเห็นจุดที่ทีมมองข้าม <b>ตีกลับไปที่' + toName + '</b> ไม่ส่งออกไปทั้งอย่างนี้', 'bad', bug.by);
           agnPaint();
         });
         agnAt(3600, () => {
+          A.hz = 'Harness: วนแก้จนผ่าน <i>(While Loop)</i>';
           A.flag = null; A.busy = [bug.to];
           A.done = A.done.filter(k => k !== bug.to);
           A.verdict = { k: '', h: toName + 'กำลังแก้', p: bug.fix };
@@ -3624,10 +4113,11 @@ export async function boot() {
      outcome — Reflection's bad/fix beats are mid-scene, not its ending) */
   const AGN_CAPTIONS = [
     'จัดลำดับงานใหม่แล้ว',
-    'เลือกเครื่องมือครบทุกงานแล้ว',
+    'เลือกเครื่องมือครบ และได้รับอนุมัติแล้ว',
     'ทีมที่ถูกเรียกทำงานเสร็จหมดแล้ว',
     'ตรวจซ้ำจนผ่านแล้ว ส่งงานได้'
   ];
+  const agnCaption = i => (i === 3 && !agnCross()) ? 'ตรวจกันเองในบริษัท ผ่านแล้วส่งงาน' : AGN_CAPTIONS[i];
 
   /* advanceGate=true is a real playthrough: each scene settles, then either
      waits for the player to click "ต่อไป" (so they can look at the finished
@@ -3646,9 +4136,11 @@ export async function boot() {
     AGN_SCENES[i].run();
     agnPaint();
     agnActs();
-    agnAt(AGN_SCENES[i].dur, () => {
+    agnPendingSettle = null;
+    const settle = () => {
+      agnPendingSettle = null;
       agnRunning = false;
-      agnNodeCaption[i] = AGN_CAPTIONS[i];
+      agnNodeCaption[i] = agnCaption(i);
       if (advanceGate && i + 1 < AGN_SCENES.length) {
         agnAwaitingNext = true;
       } else if (advanceGate) {
@@ -3658,6 +4150,10 @@ export async function boot() {
       agnTrackRender();
       agnPaint();
       agnActs();
+    };
+    agnAt(AGN_SCENES[i].dur, () => {
+      if (A.ask && A.ask !== 'ok') { agnPendingSettle = settle; return; }
+      settle();
     });
   }
 
@@ -3667,8 +4163,16 @@ export async function boot() {
       agnStep = AGN_SCENES.length - 1;
       agnFinished = true;
       agnEverFinished = true;
+      agnLastMode = agnMode;
+      agnModesPlayed.add(agnMode);
       document.getElementById('agn-h2').textContent = 'Mission Control: ส่งงานแล้ว';
-      agnSay('จบหนึ่งรอบ คุณสั่งครั้งเดียวตอนต้น ที่เหลือทีมทำเองทั้งหมด', 'ok');
+      if (agnCross()) {
+        agnSay('จบหนึ่งรอบ คุณสั่งครั้งเดียวตอนต้น และอนุมัติหนึ่งครั้ง ที่เหลือทีมทำเองทั้งหมด', 'ok');
+      } else {
+        /* the bug the same-company tester missed comes back from a customer */
+        A.verdict = { k: 'bad report', h: 'ลูกค้าแจ้งกลับมา', p: agnGoal.bug.text };
+        agnSay('ทีมทดสอบตรวจแล้วว่าผ่าน แต่คนตรวจกับคนทำมาจากบริษัทเดียวกัน เลยมองข้ามจุดเดียวกัน', 'bad');
+      }
       if (stage === 'f6quest') {
         stage = 'f6wrap';
         setQuest('<b>ภารกิจ</b><span>กลับไปคุยกับ ยูนิต 06</span>');
@@ -3683,6 +4187,29 @@ export async function boot() {
 
   function agnActs() {
     const acts = document.getElementById('agn-acts');
+    if (A && (A.ask === 'pending' || A.ask === 'no') && !agnPlainOn) {
+      acts.innerHTML = '<button id="agn-ok" class="pri">อนุมัติ</button>'
+        + (A.ask === 'pending' ? '<button id="agn-no">ยังไม่อนุมัติ</button>' : '')
+        + '<button id="agn-close">ปิด (Esc)</button>';
+      document.getElementById('agn-ok').onclick = () => {
+        A.ask = 'ok';
+        A.verdict = { k: 'good', h: 'อนุมัติแล้ว', p: 'ทีมหลังบ้านลงมือต่อได้' };
+        agnSay('ได้รับอนุมัติแล้ว ลงมือต่อเลยครับ', 'ok', 'be');
+        agnPaint();
+        if (agnPendingSettle) { const f = agnPendingSettle; agnAt(700, f); }
+        agnActs();
+      };
+      const no = document.getElementById('agn-no');
+      if (no) no.onclick = () => {
+        A.ask = 'no';
+        A.verdict = { k: 'bad', h: 'รออนุมัติ', p: 'งานนี้หยุดรอจนกว่าคุณจะอนุมัติ งานอื่นยังทำต่อ' };
+        agnSay('Agent ทำงานนี้ต่อเองไม่ได้ จนกว่าคุณจะกดอนุมัติ', 'bad', 'be');
+        agnPaint();
+        agnActs();
+      };
+      document.getElementById('agn-close').onclick = closeAGN;
+      return;
+    }
     if (agnAwaitingNext) {
       const next = AGN_TRACK[agnStep + 1];
       acts.innerHTML = `<button id="agn-next" class="pri">ต่อไป: ${next.b} ▸</button>`
@@ -3751,8 +4278,31 @@ export async function boot() {
     agnAt(3100, () => {
       agnRunning = false;
       agnPlainOn = false;
+      A.meter = true;
+      agnPaint();
       agnActs();
     });
+  }
+
+  /* the trade-off the orchestrator doc states (งานไวขึ้น แต่ใช้ Token
+     เยอะกว่าเดิม), drawn as relative bars after the plain-Agent contrast.
+     No figures on purpose: the source gives a direction, not numbers. */
+  function agnMeterRender() {
+    const flow = document.getElementById('agn-flow');
+    if (!flow) return;
+    let m = document.getElementById('agn-meter');
+    if (!A || !A.meter) { if (m) m.remove(); return; }
+    /* in the flow, not the scrolling stage, for the same reason as the
+       verdict strip: at the stage's foot it is scrolled out of sight */
+    if (!m) {
+      m = document.createElement('div'); m.id = 'agn-meter'; m.className = 'agn-meter';
+      flow.insertBefore(m, agnVerdictEl && agnVerdictEl.parentNode === flow ? agnVerdictEl : null);
+    }
+    const row = (lb, a, t) => `<div class="mrow"><b>${lb}</b>`
+      + `<span class="mbar"><i style="width:${a}%"></i></span><span class="mlb">Agent ตัวเดียวทำทีละงาน</span>`
+      + `<span class="mbar team"><i style="width:${t}%"></i></span><span class="mlb">ทีมทำพร้อมกัน</span></div>`;
+    m.innerHTML = row('เวลาที่ใช้', 90, 40) + row('Token ที่ใช้', 35, 85)
+      + '<p>ส่งเร็วเพราะไม่ได้ตรวจ ไม่ใช่เพราะทำเสร็จเร็ว ทีมแบ่งงานกันทำเลยเสร็จก่อน แต่ใช้ Token มากกว่า</p>';
   }
 
   function agnClearDesks() {
@@ -3762,6 +4312,7 @@ export async function boot() {
 
   function agnBegin(goal) {
     agnGoal = goal;
+    agnPendingSettle = null;
     agnNodeCaption = ['', '', '', ''];
     A = agnFresh();
     document.getElementById('agn-pick').style.display = 'none';
@@ -3787,7 +4338,8 @@ export async function boot() {
        finished and is just sitting there for them. */
     document.getElementById('agn').classList.remove('on');
     if (mode === 'agn') mode = 'walk';
-    if (agnRunning) toast('ปล่อยให้ทีมทำต่อได้เลยครับ เดี๋ยวมีแจ้งตอนส่งงาน');
+    if (A && (A.ask === 'pending' || A.ask === 'no')) toast('ทีมรอคุณอนุมัติอยู่ครับ กลับมากด E ที่ Mission Control');
+    else if (agnRunning) toast('ปล่อยให้ทีมทำต่อได้เลยครับ เดี๋ยวมีแจ้งตอนส่งงาน');
     else if (agnAwaitingNext) toast('พร้อมดูขั้นต่อไปเมื่อไหร่ค่อยกลับมากด E ครับ');
   }
 
@@ -3842,7 +4394,7 @@ export async function boot() {
          and the in-game HUD — appending here instead of editing FLOORS[4]
          itself keeps the Jev mention local to the lift list, the one
          place a returning player actually chooses where to go */
-      const extra = i === 5 ? ' + ห้อง Jev' : '';
+      const extra = i === 5 ? ' + ห้อง Jev' : i === 6 ? ' + ห้อง OWASP' : '';
       return `<button class="lf${level === i ? ' cur' : ''}${ok ? '' : ' lock'}" data-lv="${i}"${ok ? '' : ' disabled'}>
         <span class="n" style="color:${f.tx}">${i}</span>
         <span class="tt"><b>${f.t}</b><span>${f.era}${extra}</span></span>
@@ -3876,6 +4428,7 @@ export async function boot() {
     ui.fade.classList.add('on', 'ride');
     setTimeout(() => {
       level = to;
+      jevIn = false; owIn = false;
       const y = to === 0 ? 0 : floorY(to - 1) + .35;
       player.position.set(to === 0 ? LIFT_X - 3.4 : LIFT_X - 3.8, y, LIFT_Z + (to === 0 ? 3 : 0));
       look.yaw = 0; look.pitch = 0;
@@ -3950,9 +4503,23 @@ export async function boot() {
      re-opening the doc; the two zones overlap on purpose, chain order
      settles it, same as every other pair of markers in this file. */
   const nearJevExit = () => level === 5 && jevIn && player.position.z > JEV_WALK_NEAR - 1.6;
-  const nearLead = () => level === 6 && player.position.distanceTo(lead.position) < 5.2;
-  const nearMC = () => level === 6 && player.position.distanceTo(mcPos) < 6;
-  const nearRoster = () => level === 6 && player.position.distanceTo(rosterPos) < 4.6;
+  const nearOwDoor = () => level === 6 && !owIn && player.position.x > OW_DOOR_WALK.x0 && player.position.x < OW_DOOR_WALK.x1
+    && player.position.z > OW_DOOR_WALK.z0 && player.position.z < OW_DOOR_WALK.z1;
+  const nearOwExit = () => level === 6 && owIn && player.position.z > OW_WALK_NEAR - 1.6;
+  /* index into OWASP_SIGNS of the nearest sign within reach, or -1 */
+  function nearOwSign() {
+    if (level !== 6 || !owIn) return -1;
+    let best = -1, bd = 2.2;
+    owSignPos.forEach((q, i) => {
+      if (!q) return;
+      const d = Math.hypot(q.x - player.position.x, q.z - player.position.z);
+      if (d < bd) { bd = d; best = i; }
+    });
+    return best;
+  }
+  const nearLead = () => level === 6 && !owIn && player.position.distanceTo(lead.position) < 5.2;
+  const nearMC = () => level === 6 && !owIn && player.position.distanceTo(mcPos) < 6;
+  const nearRoster = () => level === 6 && !owIn && player.position.distanceTo(rosterPos) < 4.6;
   const nearLab = () => level === 3 && player.position.distanceTo(lab.position) < 5.8;
   const nearPlant = () => level === 2 && player.position.distanceTo(plant.position) < 5.8;
 
@@ -3989,7 +4556,8 @@ export async function boot() {
          shaped or prioritized (rounds 20-21); a separate key sidesteps
          that class of conflict outright instead of continuing to tune
          around it, per explicit instruction. */
-      if (nearLead()) { startTalk(stage === 'f6wrap' ? TALK_F6_B : TALK_F6_A); return; }
+      if (owIn) { const si = nearOwSign(); if (si >= 0) openDocs(OWASP_DOC + si); return; }
+      if (nearLead()) { startTalk(stage === 'f6wrap' ? talkF6B(agnLastMode, agnModesPlayed) : TALK_F6_A); return; }
       if (nearMC()) { openAGN(); return; }
       if (nearRoster()) { openRoster(); return; }
       if (nearLift()) {
@@ -4007,6 +4575,8 @@ export async function boot() {
          collide with anything the way E did; falls through to F's
          existing job (reopen the current floor's board) everywhere else. */
       if (mode === 'walk' && nearJevDoor()) { jevWarpIn(); return; }
+      if (mode === 'walk' && nearOwDoor() && stage !== 'f6intro') { owWarpIn(); return; }
+      if (mode === 'walk' && nearOwExit()) { owWarpOut(); return; }
       if (mode === 'walk' && nearJevExit()) { jevWarpOut(); return; }
       if (mode === 'walk' && nearJev()) { openDocs(JEV_DOC); return; }
       ui.docs.classList.contains('on') ? closeDocs() : openDocs(Math.max(0, level - 1));
@@ -4180,9 +4750,18 @@ export async function boot() {
         const inJevDoorWalk = level === 5 && !jevIn
           && player.position.x > JEV_DOOR_WALK.x0 - .4 && player.position.x < JEV_DOOR_WALK.x1 + .4
           && player.position.z > JEV_DOOR_WALK.z0 - .4 && player.position.z < JEV_DOOR_WALK.z1;
+        const inOwDoorWalk = level === 6 && !owIn
+          && player.position.x > OW_DOOR_WALK.x0 - .4 && player.position.x < OW_DOOR_WALK.x1 + .4
+          && player.position.z > OW_DOOR_WALK.z0 - .4 && player.position.z < OW_DOOR_WALK.z1;
         if (level === 5 && jevIn) {
           player.position.x = Math.max(JEV_ROOM.x0 + .3, Math.min(JEV_ROOM.x1 - .3, player.position.x));
           player.position.z = Math.max(JEV_ROOM.zFar + .3, Math.min(JEV_WALK_NEAR, player.position.z));
+        } else if (level === 6 && owIn) {
+          player.position.x = Math.max(OW_ROOM.x0 + .3, Math.min(OW_ROOM.x1 - .3, player.position.x));
+          player.position.z = Math.max(OW_ROOM.zFar + .3, Math.min(OW_WALK_NEAR, player.position.z));
+        } else if (inOwDoorWalk) {
+          player.position.x = Math.max(OW_DOOR_WALK.x0, Math.min(OW_DOOR_WALK.x1, player.position.x));
+          player.position.z = Math.max(OW_DOOR_WALK.z0, Math.min(OW_DOOR_WALK.z1, player.position.z));
         } else if (inJevDoorWalk) {
           /* held to the doorway approach itself — not left unclamped,
              or overshooting past z0 would exit this branch and the
@@ -4237,7 +4816,7 @@ export async function boot() {
     while (d < -Math.PI) d += Math.PI * 2;
     player.rotation.y += d * Math.min(1, dt * 9);
 
-    const baseY = level === 0 ? 0 : floorY(level - 1) + .35;
+    const baseY = level === 0 ? 0 : (level === 6 && owIn) ? OW_Y : floorY(level - 1) + .35;
     player.position.y = baseY;
     pshadow.position.set(player.position.x, baseY + .06, player.position.z);
     if (playerMixer) {
@@ -4256,7 +4835,16 @@ export async function boot() {
 
     /* camera: in the lobby tilt up the tower, on a floor track along the deck */
     const camTune = CAM_TUNE[level];
-    if (level === 5 && jevIn) {
+    if ((level === 5 && jevIn) || (level === 6 && owIn)) {
+      /* the OWASP room shares this camera; RM/RY pick whichever room */
+      const RM = jevIn ? JEV_ROOM : OW_ROOM, RY = jevIn ? F5Y : OW_Y;
+      /* pitch: the Jev room keeps floor 5's ~15°; the OWASP room looks down
+         at ~37° so its floor rings read as concentric (the teacher's image)
+         and the inner signs stop stacking behind one another */
+      const RK = jevIn ? .298 : .75;
+      /* and a shorter follow distance there, so that steeper camera stays
+         under the room's 12-unit roof: 10 x .75 + 3 = 10.5 at most */
+      const RD = jevIn ? 14.8 : 10;
       /* the Jev room gets an entirely separate camera, not a variant of
          the shared orbit formula in the else branch below — that
          formula's look-at target is a flat `FZ-2` constant that every
@@ -4304,8 +4892,8 @@ export async function boot() {
          shared, so that comes for free). The follow distance is what
          forced the room to be 30 deep rather than the other way round —
          see JEV_ROOM's own comment. */
-      const camZ = Math.min(player.position.z + 14.8, JEV_ROOM.zNear - 1.2);
-      const lookZ = Math.max(JEV_ROOM.zFar + .5, Math.min(player.position.z, camZ - 1.5));
+      const camZ = Math.min(player.position.z + RD, RM.zNear - 1.2);
+      const lookZ = Math.max(RM.zFar + .5, Math.min(player.position.z, camZ - 1.5));
       /* camera and gaze share the x factor on purpose: it keeps the view
          axis parallel to the hall instead of angling across it, and .55
          holds the player inside ~2/3 of the frame's half-width even out
@@ -4317,11 +4905,11 @@ export async function boot() {
          own figure), and as the player walks back toward the exit and
          the gap closes to 6, the camera lowers with it instead of
          tipping into a 36° near-overhead shot. */
-      const goal = new THREE.Vector3(player.position.x * .55, F5Y + 3 + (camZ - lookZ) * .298, camZ);
+      const goal = new THREE.Vector3(player.position.x * .55, RY + 3 + (camZ - lookZ) * RK, camZ);
       camPos.lerp(goal, camSnap ? 1 : 1 - Math.exp(-camTune.damp * dt));
       camSnap = false;
       camera.position.copy(camPos);
-      camera.lookAt(player.position.x * .55, F5Y + 3, lookZ);
+      camera.lookAt(player.position.x * .55, RY + 3, lookZ);
     } else {
       /* follow point + free-look orbit around it */
       const lobby = level === 0;
@@ -4432,6 +5020,21 @@ export async function boot() {
     if (mkJevDoor.visible) sh(mkJevDoor, mode === 'walk' && nearJevDoor(), F5Y + 4.2);
     mkJevExit.visible = level === 5 && stage !== 'f5intro' && jevIn;
     if (mkJevExit.visible) sh(mkJevExit, mode === 'walk' && nearJevExit(), F5Y + 3.3);
+    mkOwDoor.visible = level === 6 && stage !== 'f6intro' && !owIn;
+    if (mkOwDoor.visible) sh(mkOwDoor, mode === 'walk' && nearOwDoor(), F6Y + 2.7);
+    /* only once the player heads back: the room is shallow, so from the
+       landing this marker sits between the camera and the player */
+    mkOwExit.visible = level === 6 && owIn && player.position.z > OW_WALK_NEAR - 3;
+    if (mkOwExit.visible) sh(mkOwExit, mode === 'walk' && nearOwExit(), OW_Y + 3.3);
+    {
+      const si = mode === 'walk' ? nearOwSign() : -1;
+      mkOwSign.visible = si >= 0;
+      if (si >= 0) {
+        const q = owSignPos[si];
+        mkOwSign.position.x = q.x; mkOwSign.position.z = q.z;
+        sh(mkOwSign, true, OW_Y + 1.1 + OWASP_SIGNS[si].ring * .9 + 1.6);
+      }
+    }
     ling.rotation.y = .62 + Math.sin(t * .5) * .07;
     ling.position.y = F5Y + Math.sin(t * 1.6) * .05;
     letterRing.rotation.y += dt * .3;
@@ -4591,7 +5194,8 @@ export async function boot() {
     state: () => ({ mode, level, stage, fedOk, fedBad, nearKeeper: nearKeeper(), nearLift: nearLift(), nearMech: nearMech(), nearMachine: nearMachine(), nearTech: nearTech(), nearPlant: nearPlant(), nearDoc: nearDoc(), nearLab: nearLab(), mlAcc, mlPhase, dlPhase, gaPhase, gaVerdict, gaLevel, gaPasses }),
     ride, feed, look, openDocs, closeDocs, boards, nearBoard, tech, plant, openML, closeML, nearTech, nearPlant, openLift, closeLift, ML, mlBest, showCard,
     doc, lab, openDL, closeDL, nearDoc, nearLab, DLW, dlProbs,
-    unit, forge, openGA, closeGA, nearUnit, nearForge, gaPick
+    unit, forge, openGA, closeGA, nearUnit, nearForge, gaPick,
+    owWarpIn, owWarpOut, nearOwSign, owIn: () => owIn, setStage: s => { stage = s; }, openAGN, closeAGN
   };
   requestAnimationFrame(frame);
   setTimeout(() => document.getElementById('load').classList.add('off'), 200);

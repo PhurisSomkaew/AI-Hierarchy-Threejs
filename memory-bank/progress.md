@@ -1192,3 +1192,36 @@ hit 99% weekly token budget, so this round is deliberately minimal._
 - The rest of `README.md` (Screens/Views tables still describe a 4-floor tower, file line
   counts are stale, "no external 3D models" fidelity note is now false) — flagged to the
   user once, not yet requested as a full pass.
+
+## 2026-12-20 · Floor 6: Harness + Orchestrator + OWASP room (`?v=99`)
+- Board DOCS[5] rebuilt around "Agent = Model + Harness" (Harness groups + Skill, Agent vs
+  Agentic merged, how-it-works + Goal merged, 4 patterns, Orchestrator, เบรกสองชั้น, Jev).
+  Framework/SDK list dropped.
+- Mission Control: team-mode picker (ทีมบริษัทเดียว / ทีมข้ามบริษัท; only QA is company B),
+  approval beat in Tool Use (อนุมัติ / ยังไม่อนุมัติ; run parks in `agnPendingSettle` until
+  approved), Harness labels (`#agn-hz`), envelope tokens for cross-company handoffs,
+  single-company ending with a customer bug report, time/token meter after the plain run.
+  Verdict strip and meter now live in `#agn-flow` (outside the scrolling stage) so they can't
+  be scrolled away; on ≤560px the stage is hidden and the dialog scrolls.
+- Guide: TALK_F6_A rewritten; `talkF6B(lastMode, played)` varies by mode and invites the player
+  to the OWASP room. CARDS[6] has 7 rows.
+- OWASP room: door at floor 6 back-left (`OW_GATE_X`), F to warp in/out (reuses `jevWarp` with a
+  y argument), `owIn` flag (reset on lift ride), shared room camera with the Jev room, 10
+  read-only signs in 3 rings (`OWASP_SIGNS`, `OW_LAYOUT`), E opens `DOCS[OWASP_DOC + i]`.
+  Lines filled from the official 2026 list carry the "ที่มา: OWASP 2026" tag.
+- Known cosmetic limits: the room is shallow (eave at z≈-18), so the camera sits closer than in
+  the Jev room and the inner-ring signs overlap from the entrance; reading is per-sign via E.
+
+### Refinement pass (grill-with-docs + impeccable + humanizer), same day
+- Board opener now "Agent = Model + Harness" + "Agentic คือทีมของ Agent พวกนี้" (CONTEXT.md records
+  the source's "Agent / Agentic = …" as a phrase to avoid on screen).
+- Meter relabelled "Agent ตัวเดียวทำทีละงาน" / "ทีมทำพร้อมกัน" with a caption that separates
+  "ships fast because unchecked" from "finishes fast because parallel".
+- OWASP room camera: ~37° pitch and a 10-unit follow distance (Jev room unchanged) so the rings
+  read as concentric and inner signs stop stacking. Signs dropped the repeated closing line
+  (the header sign carries it once); `#docs-next` hides when a doc has no `next`.
+- Harness label moved from above the round table into the active step's caption line
+  (`agnHzSync`), no extra height. Reflection card no longer reappears after the plain run.
+- Guide: names Permission & Safety next to Reasoning; single-company Reflection line now states
+  the trade-off instead of repeating Mission Control's sentence.
+

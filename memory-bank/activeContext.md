@@ -1,8 +1,19 @@
 # Active Context
 
-_Last updated: 2026-09-23, `tower.js?v=98`. Live at https://phu-mui-robotics.github.io/ai-3d-interaction/tower.html — see `progress.md` for full detail._
+_Last updated: 2026-12-20, `tower.js?v=99`. Live at https://phu-mui-robotics.github.io/ai-3d-interaction/tower.html — see `progress.md` for full detail._
 
 ## What's next
+**Floor 6 Harness/Orchestrator/OWASP update is implemented (`?v=99`), not committed.**
+Spec: `memory-bank/floor6-update-spec.md`; glossary: `CONTEXT.md`; sources: `source-docs/`.
+Checked in headless Chromium (scratchpad Playwright, not part of the repo): OWASP door,
+warp in/out, sign E-to-read, mode picker, approve/deny, cross-company envelope, single-company
+customer report, plain-run time/token meter, 390px mobile layout. No page errors (the
+`Textures/colormap.png` 404 is from an existing GLTF asset, not this change).
+Deviation from the spec: the OWASP door is at the **back-left** corner (`OW_GATE_X = -6.9`),
+not centre/back-right. Centre is behind the desk row; back-right was hidden from the follow
+camera by the Mission Control console. The room itself sits raised above the Jev room behind
+the pagoda eave (`OW_ROOM`, `OW_Y`). A grill/impeccable/humanizer refinement pass followed the same day (see progress.md). Next: user play-test on the live site after they commit + push.
+
 **The project is now deployed** — public GitHub repo `Phu-MUI-Robotics/ai-3d-interaction`,
 served via GitHub Pages at `https://phu-mui-robotics.github.io/ai-3d-interaction/tower.html`
 (root `/` redirects there; the old 2D version lives on at `/legacy-2d.html`, not deleted).

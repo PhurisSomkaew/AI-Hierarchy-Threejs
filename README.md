@@ -98,6 +98,9 @@ Pretrain Model / Instruct Model) **ใช้ลิงก์ย้อนกลั
 | LLM / Transformer / Encoder–Decoder / Attention (`llm.txt`) | Part 04 → ปลายทาง | ชั้น 5 |
 | Pretrain / Instruct / RL / In-Context (`llm.txt`) | Part 04 → ต่อ | ชั้น 5 |
 | Agentic AI / Design Patterns / Agent vs Agentic (`agentic.txt`) | — (ไม่มีใน scroll page เดิม) | ชั้น 6 |
+| Agent = Model + Harness / Skill / Permission & Safety (`source-docs/agent_harness.txt`) | — | ชั้น 6 (แกนของชั้น: กระดาน + จังหวะขออนุมัติใน Mission Control) |
+| Multi-Agent Orchestrator / ทีมบริษัทเดียว vs ทีมข้ามบริษัท (`source-docs/multi-agent-orchestrator.txt`) | — | ชั้น 6 (กระดาน + ตัวเลือกจัดทีมใน Mission Control) |
+| OWASP Top 10 for LLM Applications 2026 ข้อ 1–10 (`source-docs/security.txt` เฉพาะส่วน OWASP) | — | ห้อง OWASP (ประตูมุมซ้ายท้ายชั้น 6, ป้ายอ่านอย่างเดียว 10 ป้ายใน 3 วง) |
 
 เนื้อหาทั้งหมดถูกยกเข้าหอคอยครบแล้ว (6 ชั้น) ดูสถานะปัจจุบันและงานที่ยังค้างจริงที่
 `memory-bank/activeContext.md` และ `memory-bank/progress.md` แทนหัวข้อ "งานที่ยังไม่เสร็จ" ด้านล่าง

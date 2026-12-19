@@ -1,0 +1,201 @@
+[ Security ]
+
+Security = การรักษาคุณสมบัติ (ข้อมูลและ Information System) ของ Product จากการเข้าถึงหรือเปลี่ยนแปลงภายใต้สัญญาที่กำหนด
+
+สิ่งที่ต้องปกป้อง --> CIA triad
+C = Confidentiality (รักษาความลับ) --> ข้อมูลสามารถเข้าถึงได้จากผู้ที่มี Permission ที่เรากำหนดเท่านั้น  --> ปกป้องอะไร : ข้อมูลหลุด
+I = Integrity (รักษาความถูกต้อง) --> แก้ไขได้ตามสิทธิ์และกติกา --> ปกป้องอะไร : ข้อมูลไม่ตรงกับความจริง หรือ ผิดธุรกรรม
+A = Availability (พร้อมใช้งาน) --> ผู้มีสิทธิ์ใช้ได้เมื่อจำเป็น --> ปกป้องอะไร : ระบบล่ม / กู้คืนข้อมูลโดยใช้เวลานานเกินกว่าที่กำหนดและไม่ครบถ้วนเหมือนเดิม
+
+[ Vulnerability ] --> ช่องโหว่ที่เราสามารถทะลุการป้องกัน CIA Triad ได้ โดยมีเลข Record กำหนดผ่านเลข "CVE"
+Fact! : Vulner มาจากแค่ 2 ทาง --> ไม่ Data ก็ Compute
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+CVE = ระบุช่องโหว่ว่ามาจากผลิตภัณฑ์ไหน?
+CWE = ชนิดของช่องโหว่ เช่น SQL Injection , etc
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+
+--------------------------------------------------------------------------------------------
+[ Threat Model ] --> Data Flow Diagram ของ Product ว่ามีส่วนไหนที่สามารถเกิดปัญหา / ช่องโหว่ขึ้นได้บ้าง ?
+
+(เสริม : Sink -> Data Flow ตั้งแต่ "จุด Start" ไปจนถึง "จุดที่กำลังจะ Process")
+
+Component of Threat
+1) Architecture : Data Flow Diagram ของ Product
+2) Assumptions : Permission และ Attacker
+3) Threats : จุดไหนที่เสี่ยงโดนโจมตี
+4) Mitigations : มาตรการการป้องกัน (Prevention) + สิ่งที่วัดผลได้
+--------------------------------------------------------------------------------------------
+
+----------------------------------------------------
+[STRIDE] --> ของ Microsoft
+S : Spoofing = สวมรอยเป็นผู้ใช้งานหรือระบบอื่น
+T : Tampering = เปลี่ยนข้อมูลโดยไม่ได้เป็นคนที่อยู่ในสิทธิ์
+R : Repudiation = ปฏิเสธ Action ที่ตรวจหลักฐานไมไ่ด้
+I : Information Disclosure = ข้อมูลไปถึงผู้ที่ไม่มีสิทธิ์อ่าน
+D : Denial of Service = ผู้มีสิทธิ์ใช้บริการไม่ได้
+E : Elevation of Privilege = ได้รับอำนาจเกินกว่าที่ควรจะได้
+----------------------------------------------------
+
+ถ้าเราไม่รู้ว่า Security ของ Product เราควรจะไปเช็คอะไรก่อน --> ดู OWASP แล้วดูจาก TOP 10 ก่อนก็ได้ แล้วค่อยๆไล่ดูทีละข้อ
+
+สิ่งที่ช่วยเพิ่ม Security ให้เราได้มีประสิทธิภาพมากๆ (สูง)
+- ทำระบบ Authorization ให้ดี เพื่อป้องกัน Broken Acess Control (การสามารถในการดำเนินการข้ามสิทธิ์จาก Authen และ Author ที่ไม่สอดคล้องกัน)
+- Tenant = ขอบเขตการเข้าถึงข้อมูลภายในองค์กร (ทั้ง Read + Write)
+- ระบบ Backup ที่ดี โดยไม่ให้ Cost บานปลาย
+
+(เสริม : ดูว่าผลคะแนน Severity ร้ายแรงมากแค่ไหนดูคะแนน CVSS)
+
+[ ตัวอย่าง Vulnerability ]
+- SQL Injection
+- XSS -> การแทรก HTML/JS เข้าไปในการทำงานของ Product เรา
+- SSRF -> การโจมตีโดยใช้ URL จากภายนอกที่เราบังเอิญเอา URL นั้นใส่เข้าไปในเส้น API ที่ทำงานอยู่
+- CMD Injection
+
+[ เครื่องมือ Security Scanner / เครื่องมือที่นัก Pentest ทำ ]
+ประเภท                          เครื่องมือ
+SAST                            SonarQube , Semgrep , CodeQL
+SCA                             OSV-Scanner
+Secret Scanning                 Gitleaks
+DAST                            OWASP ZAP
+Network Scanning                NMAP
+.
+.
+.
+etc
+
+[ Skill Anatomy ]
+
+Component ที่จำเป็น
+1. Skill Instructions --> บอก Agent/Agentic ว่าควรทำงานแบบใด
+2. PreToolUse hook --> ตรวจ Tool และ Input ตาม Policy ก่อนรัน
+3. Permission Gate --> บังคับว่า อ่าน เขียน หรือ เรียกอะไรก็ได้
+4. Runtime Isolation --> จำกัด File System , Network , Credentials
+
+For Secuirty Skill --> สิ่งที่ต้องมี (อิงจาก Component ด้านบน)
+1. Inventory --> สำรวจสิ่งที่ต้องตรวจภายใต้ขอบเขต
+2. Find --> ค้นหาจุดอ่อนตามวิธีที่กำหนด
+3. Verify --> ทวนหลักฐานแยกจากการค้นพบ
+4. Report --> เก็บผลและข้อจำกัดในรูปแบบเดียวกัน
+
+---
+[ OWASP using for AI Application ]
+(หอคอยใช้เฉพาะส่วนนี้ #1 - #10 ในห้อง OWASP ชั้น 6 ส่วน Security ทั่วไปด้านบนไม่ได้ใช้)
+
+OWASP = ช่องทางที่บอกว่าตัว Vulnerability ที่โดนกันในระดับ Topๆ (as a checklist) มีอะไรบ้าง --> เพื่อให้เราตรวจสอบก่อนจะ Published ตัว Product เราว่า Security ของ Product เรานั้น "ผ่านเกณฑ์รึยัง?"
+
+Source For AI Application Security Best Practise : "https://github.com/genai-security-project"
+
+ดูจาก Flow --> "top10_2026.png"
+
+#1 : Prompt Injection => "Input" ที่ทำให้ Model ทำสิ่งที่ Developer ไม่ได้ตั้งใจให้เกิดขึ้นออกมา
+วิธีป้องกัน :
+- ต้องกำหนดว่า Agent/Agentic/LLM/NN สามารถ "มอบอำนาจ" และ "ดำเนินการ" ได้ "สูงสุด" แค่ไหน?
+- ใช้ "Rule of Two" --> อย่าให้มี 3 อย่างนี้ --> อ่าน Input ที่ไม่น่าเชื่อถือ | เข้าถึงข้อมูลสำคัญ | เปลี่ยนแปลงระบบหหรือส่งออกนอก
+
+#2 : Sensitive Information Disclosure => ข้อมูลที่ไม่ควรหลุดออกมา ไม่ว่าจะตั้งแต่ต้นน้ำ , ขณะดำเนินการ จนกระทั่งได้ Outcome ออกมา
+Cause :
+- Input ได้รับข้อมูลมากเกินความจำเป็น
+- ข้อมูลที่เข้าไปใน weight / embedding ที่ลบออกได้ยาก
+วิธีป้องกัน :
+- ทำ Router ของ RAG แยกกออกจากกันเลย ไม่ทำ RAG กลางตัวเดี่ยวๆในระบบ
+- เมื่อได้รับ Data มาจากการ Input แล้ว --> ก่อนจะให้ดำเนินการอะ "ให้ใช้ข้อมูลเท่าที่จำเป็นต้องใช้ก็พอ"
+- ตรวจ Authorization ก่อนเสมอ
+- จัดการ Log กับ Trace ดีๆ --> "No sensitive data into here"
+
+#3 : Excessive Agency => Model ถูกหลอกให้ทำเกินงาน
+วิธีป้องกัน :
+- เช็คสิทธิ์ OAuth ด้วย
+- ใช้ Tools เท่าที่จำเป็น
+- เลี่ยง Tools ปลายเปิด
+- ทำระบบ Audit ในแบบ Full-Stream
+- ทำระบบอนุมัติสำหรับเคสที่สำคัญ
+
+#4 : Suplly Chain : ตรวจสอบ External Tools ต่างๆ เช่น Package , Model ที่ผ่านการเทรนมาแล้ว , LoRA Adapter (ปรับแต่ง Model โดยไม่ต้อง Fine-Tune Weight ทั้งหมด) , Deployment Tools
+วิธีป้องกัน
+- ให้ Run ใน "Sandbox" ที่กำหนดขอบเขตไว้แล้ว ก่อนดำเนินการจริง
+
+#5 : Data & Model Poisoning => โดนวางยาตั้งแต่ช่วงที่กำลังเรียนรู้ (Build / Fine-Tuning)
+Cause :
+- Dataset that Fine-Tuned
+- RAG ที่มี dataset จากสาธารณะอยู่
+วิธีป้องกัน :
+- Fine-Tuning with Trigger
+- Pre-Training
+- วางระบบ RAG ให้ดี + ปลอดภัยจากการโดนเจาะ
+- Rollback เมื่อโดนวางยา
+
+#6 : Unbounded Consumption => ใช้ Resource แบบไม่กำหนดเพดาน -> [ระบบล่ม / ถูกลอก Model ไป / ค่าใช้จ่ายพุ่ง]
+วิธีป้องกัน
+- Prediction + Evaluating การใช้งานจริง
+- Hard Spending Cap : เช่น จำกัด Request , Token , API Key
+- จำกัดจำนวน Context per round
+
+#7 : Misinformation : Hallucination
+วิธีป้องกัน
+- ตรวจการอ่านไฟล์ / source จริง
+- ลอง Restore แล้วทำใหม่อีกรอบ / Dry-Run  -> เทียบผลลัพธ์
+- ใช้ข้อกำหนดที่ชัดเจน (Structure Output)
+
+#8 : Hidden Context Exposure => ตัว Context เผลอหลุดข้อมูล ( Logic , API Key , Connection , Schema ) จากระบบมาให้เห็น
+วิธีป้องกัน :
+- ตรวจ Context | สิทธิ์การเรียกใช้ Tool ให้ดี
+
+#9 : Vector & Embedding Weaknesses => สำหรับ Vector Search Engine
+วิธีป้องกัน :
+- แยก Index ชัดเจน
+- ไม่คืนคะแนน Similarity ให้ Client
+- Normalize ก่อน Embedding
+- ลบเอกสารต้นฉบับแล้ว -> ต้องลบ Embedding ด้วย
+
+#10 : Improper Output Handling => มาจาก Outcome ที่ Agent/Agentic/LLM/NN การส่งกันเองแบบขาดการคัดกรอง
+วิธีป้องกัน :
+- ทำตาม OWASP
+- Parameterized Query
+- CSP ที่เข้มงวด
+
+============================================================================================
+[ ส่วนเติมจาก OWASP Top 10 for LLM Applications 2026 ฉบับทางการ ]
+ใช้เติมช่อง "คืออะไร / เกิดจากอะไร" ที่เอกสารด้านบนไม่มี ทุกบรรทัดแสดงบนป้ายพร้อมหมายเหตุ "ที่มา: OWASP 2026"
+หน้ารวม : https://genai.owasp.org/top-10-for-llm-applications-2026/
+
+#1 เกิดจาก [ที่มา: OWASP 2026] (https://genai.owasp.org/llm2026/llm012026-prompt-injection/)
+- System Prompt, Input ของผู้ใช้, เอกสาร RAG, ผลจาก Tool และ Memory ไหลเข้า Model ในสายเดียวกัน Model แยกไม่ออกว่าอะไรคือคำสั่ง อะไรคือข้อมูล
+- Injection ทางอ้อม: คำสั่งที่ซ่อนอยู่ในเว็บ อีเมล หรือเอกสาร ที่ Agent เปิดอ่านด้วยสิทธิ์ของผู้ใช้
+
+#3 เกิดจาก [ที่มา: OWASP 2026] (https://genai.owasp.org/llm2026/llm032026-excessive-agency/)
+- Tool ทำได้มากกว่าที่งานต้องใช้ เช่น ลบหรือส่งได้ ทั้งที่งานต้องการแค่อ่าน
+- สิทธิ์ของระบบปลายทางมากเกินจำเป็น
+- ไม่มีคนอนุมัติก่อน Action ที่มีผลกระทบสูง
+
+#4 คืออะไร / เกิดจาก [ที่มา: OWASP 2026] (https://genai.owasp.org/llm2026/llm042026-supply-chain/)
+- คืออะไร: ช่องโหว่ที่ทำให้ข้อมูลเทรน, Model, Adapter และระบบที่ใช้ Deploy ไม่น่าเชื่อถือ เพราะของที่ดึงมาจากภายนอก
+- Package หรือ Model จากภายนอกที่เก่าหรือมีช่องโหว่ AI ที่ช่วยเขียนโค้ดอาจแนะนำ Package ที่ไม่มีอยู่จริง แล้วผู้โจมตีไปจดชื่อนั้นรอไว้
+- Model ที่ถูกฝังประตูหลัง หรือไฟล์ Model ที่รันโค้ดได้ตอนโหลด
+- LoRA Adapter ที่มีของแอบแฝงมา
+
+#6 เกิดจาก [ที่มา: OWASP 2026] (https://genai.owasp.org/llm2026/llm062026-unbounded-consumption/)
+- ยิง Input จำนวนมาก หรือ Context ยาวมาก ให้ระบบต้องคำนวณหนัก
+- ผู้โจมตีจ่ายน้อย แต่ทำให้เราจ่ายมาก (Denial of Wallet บนบริการที่คิดเงินตาม Token)
+- Agent เรียก Tool วนไม่จบ
+
+#7 คืออะไร / เกิดจาก [ที่มา: OWASP 2026] (https://genai.owasp.org/llm2026/llm072026-misinformation/)
+- คืออะไร: ข้อมูลผิด ไม่ครบ หรือชวนเข้าใจผิด แต่ดูน่าเชื่อพอที่คน ระบบ หรือ Agent จะเอาไปตัดสินใจต่อ
+- Hallucination, Context เก่าหรือไม่ครบ, ไม่ตรวจผลที่ได้จาก Tool
+- เชื่อคำตอบที่พูดคล่องและดูมั่นใจมากเกินไป
+- Agent สรุปว่างานเสร็จทั้งที่ไม่ได้ทำจริง เช่น บอกว่า Backup แล้ว แต่ไม่เคยรัน
+
+#8 เกิดจาก [ที่มา: OWASP 2026] (https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/)
+- ใส่ Credential, API Key หรือ Connection String ไว้ใน System Prompt
+- ใช้ Context ที่ซ่อนไว้เป็นด่านคุมสิทธิ์ ทั้งที่ควรถือว่าสักวันจะมีคนดึงออกมาได้
+
+#9 คืออะไร / เกิดจาก [ที่มา: OWASP 2026] (https://genai.owasp.org/llm2026/llm092026-vector-and-embedding-weaknesses/)
+- คืออะไร: จุดอ่อนของระบบที่แปลงเนื้อหาเป็น Embedding แล้วใช้ Similarity Search เลือกว่า Model จะได้เห็นอะไร เช่น RAG และ Memory ของ Agent
+- ค้นทั้ง Index ก่อนแล้วค่อยเช็คสิทธิ์ ข้อมูลขององค์กรอื่นที่ใช้ระบบเดียวกันเลยหลุดมาได้
+- Vector ที่เก็บไว้ ถอดกลับเป็นข้อความต้นฉบับได้
+- วางเอกสารปลอมให้อยู่ใกล้คำค้นที่เป็นเป้าหมาย
+
+#10 เกิดจาก [ที่มา: OWASP 2026] (https://genai.owasp.org/llm2026/llm102026-improper-output-handling/)
+- เอา Output ของ LLM ไปรันใน Shell, eval หรือ SQL ตรง ๆ
+- แสดง Markdown หรือ JavaScript จาก Output บนเบราว์เซอร์โดยไม่กรอง
