@@ -9,7 +9,7 @@ Every floor is built the same way in `js/tower.js`:
 1. Add an entry to `FLOORS[]` (title, subtitle, color, era label) and `CAM_TUNE[]` (per-floor
    camera fov/damp personality) — `TOP_Y = floorY(FLOORS.length)` derives automatically, so
    the building height, corner columns, roof, and lift rail all extend without hardcoding.
-2. Add a `DOCS[]` entry — the learning-board content, copied verbatim from `source-docs/`.
+2. Add a `DOCS[]` entry — the learning-board content, copied verbatim from `docs/source/`.
 3. Extend `makeBot(era, opt)` with a new era branch (color palette + one distinguishing
    chest/head detail) for the guide character.
 4. Build the floor's 3D prop group (desk/machine/console) near the other `/* floor N: */`

@@ -18,7 +18,7 @@ AI"). Delivered live via projector + played solo on a computer. Never opens with
 every term gets a plain-language explanation the first time it appears.
 
 ## Source of truth for content
-`source-docs/agentic.txt` and `source-docs/neuron_network.txt` are the teacher's own
+`docs/source/agentic.txt` and `docs/source/neuron_network.txt` are the teacher's own
 documents. **Their wording is never altered** — only structure/visual/UX layers are open
 to change. This is a standing, explicit constraint, not a style preference.
 
@@ -27,7 +27,7 @@ to change. This is a standing, explicit constraint, not a style preference.
 |---|---|
 | `tower.html` | All CSS + DOM overlay markup |
 | `js/tower.js` | All 3D scene/game logic (~3,700 lines) |
-| `source-docs/*.txt` | Teacher's original content — the DOCS board text is copied from here |
+| `docs/source/*.txt` | Teacher's original content — the DOCS board text is copied from here |
 | `README.md` | Original handoff doc — describes the project **before this session's work**; see `activeContext.md` for what has since changed |
 | `.claude/skills/impeccable/` | Design-critique/polish skill used throughout for naming, chrome, and quality-floor passes |
 

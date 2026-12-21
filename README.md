@@ -21,9 +21,9 @@ Generative AI) ผู้เล่นเดินสำรวจหอคอย 4
 
 | ไฟล์ | คืออะไร |
 |---|---|
-| `source-docs/agentic.txt` | เอกสารที่ผู้สอนเขียนเอง: Hierarchy ของ AI 4 ชั้น (AI → ML → DL → GenAI) |
-| `source-docs/llm.txt` | เอกสารที่ผู้สอนเขียนเอง: LLM, Transformer, Neural Network, ศัพท์จำเป็น |
-| `source-docs/hierarchy_of_AI.png` | ภาพวงกลมซ้อนกัน 4 ชั้น ที่เป็นต้นแบบของภาพรวมทั้งหมด |
+| `docs/source/agentic.txt` | เอกสารที่ผู้สอนเขียนเอง: Hierarchy ของ AI 4 ชั้น (AI → ML → DL → GenAI) |
+| `docs/source/llm.txt` | เอกสารที่ผู้สอนเขียนเอง: LLM, Transformer, Neural Network, ศัพท์จำเป็น |
+| `docs/source/hierarchy_of_AI.png` | ภาพวงกลมซ้อนกัน 4 ชั้น ที่เป็นต้นแบบของภาพรวมทั้งหมด |
 
 **ข้อสังเกตที่สำคัญ:** เอกสารสองไฟล์นี้อธิบาย Neural Network ซ้ำกัน แต่ `llm.txt` อธิบายในมุมที่
 **เข้าใจง่ายกว่า** (มีตัวอย่าง คน–นนทบุรี–เสื้อสีส้ม → ชอบกินกะเพราหมูสับ) ตอนทำจึงเอาคำอธิบายจาก
@@ -98,19 +98,19 @@ Pretrain Model / Instruct Model) **ใช้ลิงก์ย้อนกลั
 | LLM / Transformer / Encoder–Decoder / Attention (`llm.txt`) | Part 04 → ปลายทาง | ชั้น 5 |
 | Pretrain / Instruct / RL / In-Context (`llm.txt`) | Part 04 → ต่อ | ชั้น 5 |
 | Agentic AI / Design Patterns / Agent vs Agentic (`agentic.txt`) | — (ไม่มีใน scroll page เดิม) | ชั้น 6 |
-| Agent = Model + Harness / Skill / Permission & Safety (`source-docs/agent_harness.txt`) | — | ชั้น 6 (แกนของชั้น: กระดาน + จังหวะขออนุมัติใน Mission Control) |
-| Multi-Agent Orchestrator / ทีมบริษัทเดียว vs ทีมข้ามบริษัท (`source-docs/multi-agent-orchestrator.txt`) | — | ชั้น 6 (กระดาน + ตัวเลือกจัดทีมใน Mission Control) |
-| OWASP Top 10 for LLM Applications 2026 ข้อ 1–10 (`source-docs/security.txt` เฉพาะส่วน OWASP) | — | ห้อง OWASP (ประตูมุมซ้ายท้ายชั้น 6, ป้ายอ่านอย่างเดียว 10 ป้ายใน 3 วง) |
+| Agent = Model + Harness / Skill / Permission & Safety (`docs/source/agent_harness.txt`) | — | ชั้น 6 (แกนของชั้น: กระดาน + จังหวะขออนุมัติใน Mission Control) |
+| Multi-Agent Orchestrator / ทีมบริษัทเดียว vs ทีมข้ามบริษัท (`docs/source/multi-agent-orchestrator.txt`) | — | ชั้น 6 (กระดาน + ตัวเลือกจัดทีมใน Mission Control) |
+| OWASP Top 10 for LLM Applications 2026 ข้อ 1–10 (`docs/source/security.txt` เฉพาะส่วน OWASP) | — | ห้อง OWASP (ประตูมุมซ้ายท้ายชั้น 6, ป้ายอ่านอย่างเดียว 10 ป้ายใน 3 วง) |
 
 เนื้อหาทั้งหมดถูกยกเข้าหอคอยครบแล้ว (6 ชั้น) ดูสถานะปัจจุบันและงานที่ยังค้างจริงที่
-`memory-bank/activeContext.md` และ `memory-bank/progress.md` แทนหัวข้อ "งานที่ยังไม่เสร็จ" ด้านล่าง
+`docs/memory-bank/activeContext.md` และ `docs/memory-bank/progress.md` แทนหัวข้อ "งานที่ยังไม่เสร็จ" ด้านล่าง
 ซึ่งเขียนไว้ตั้งแต่ตอนมีแค่ 4 ชั้น
 
 ### 5. `index.html` ในโฟลเดอร์นี้คืออะไร
 
 คือ scroll page ตัวเต็มเวอร์ชันสุดท้าย เก็บไว้เป็น **reference ของเนื้อหาและลำดับการเล่าเรื่อง**
 เปิดดูได้ตรง ๆ ด้วยการดับเบิลคลิก (ไฟล์เดียว ไม่ใช้ ES module) ถ้าจะทำชั้น 5-7 ให้ดูเนื้อหาจากไฟล์นี้
-คู่กับ `reference-globe-version/`
+คู่กับ `archive/reference-globe-version/`
 
 ---
 
@@ -300,17 +300,32 @@ padding แผง    20-28px
 
 ## Files
 
+```
+ai-hierarchy-web/
+├── index.html, tower.html, legacy-2d.html   หน้าเว็บ (URL อยู่ที่ root ตามเดิม)
+├── js/tower.js                               โค้ดหลักของหอคอย
+├── assets/                                   โมเดล .glb และรูปที่หน้าเว็บเรียกใช้
+├── docs/source/                              เอกสารต้นฉบับของผู้สอน
+├── docs/memory-bank/                         โน้ตงานของ AI ผู้ช่วย
+├── archive/reference-globe-version/          ต้นแบบลูกโลกเก่า เก็บไว้เป็น reference
+├── CONTEXT.md                                คลังศัพท์
+└── README.md
+```
+
 | ไฟล์ | คืออะไร |
 |---|---|
 | `tower.html` | **ตัวหลัก**: โครง HTML + CSS ทั้งหมดของ overlay UI |
 | `js/tower.js` | **ตัวหลัก**: ฉาก 3D, เกมทั้ง 4 ชั้น, state machine, บทสนทนา (~2,150 บรรทัด) |
-| `index.html` | **scroll page เวอร์ชันสุดท้าย** (ก่อนยกเครื่องเป็นหอคอย) ไฟล์เดียวจบ ดับเบิลคลิกเปิดได้เลย ใช้เป็น reference ของเนื้อหาและลำดับการเล่าเรื่อง ดู [ที่มาของโปรเจกต์](#ที่มาของโปรเจกต์-ก่อนจะมาเป็นหอคอย) |
-| `hierarchy_of_AI.png` | รูปที่ `index.html` เรียกใช้ (ตัวเดียวกับใน `source-docs/`) |
-| `reference-globe-version/` | เวอร์ชันเก่า (ลูกโลก 4 ชั้น 8 ด่าน) มี **LLM / Attention / Training Lifecycle** ที่ยังไม่ได้ย้ายเข้าหอคอย ใช้เป็น reference ถ้าจะทำชั้น 5-7 ต่อ |
-| `source-docs/` | **เอกสารต้นฉบับของผู้สอน**: `agentic.txt`, `llm.txt` และรูป `hierarchy_of_AI.png` เนื้อหากระดานเรียนรู้มาจากนี่ |
+| `index.html` | พาไป `tower.html` อัตโนมัติ (เก็บไว้ให้ลิงก์ราก `/` ใช้ได้) |
+| `legacy-2d.html` | **scroll page เวอร์ชันสุดท้าย** (ก่อนยกเครื่องเป็นหอคอย) (ก่อนยกเครื่องเป็นหอคอย) ไฟล์เดียวจบ ดับเบิลคลิกเปิดได้เลย ใช้เป็น reference ของเนื้อหาและลำดับการเล่าเรื่อง ดู [ที่มาของโปรเจกต์](#ที่มาของโปรเจกต์-ก่อนจะมาเป็นหอคอย) |
+| `assets/hierarchy_of_AI.png` | รูปที่ `legacy-2d.html` เรียกใช้ (คนละไฟล์กับต้นฉบับใน `docs/source/`) |
+| `archive/reference-globe-version/` | เวอร์ชันเก่า (ลูกโลก 4 ชั้น 8 ด่าน) มี **LLM / Attention / Training Lifecycle** ที่ยังไม่ได้ย้ายเข้าหอคอย ใช้เป็น reference ถ้าจะทำชั้น 5-7 ต่อ |
+| `docs/source/` | **เอกสารต้นฉบับของผู้สอน**: `agentic.txt`, `llm.txt` และรูป `hierarchy_of_AI.png` เนื้อหากระดานเรียนรู้มาจากนี่ |
+| `docs/memory-bank/` | โน้ตงานของ AI ผู้ช่วย: สถานะล่าสุด (`activeContext.md`), ประวัติแต่ละรอบ (`progress.md`), spec ชั้น 6 |
+| `CONTEXT.md` | คลังศัพท์ของหอคอย ใช้คำตามนี้ทั้งในกระดาน บทไกด์ และตอนคุยเรื่องงาน |
 
 ### เริ่มอ่านตรงไหน
-1. `source-docs/agentic.txt`: เข้าใจเนื้อหาที่ต้องสอนก่อน
+1. `docs/source/agentic.txt`: เข้าใจเนื้อหาที่ต้องสอนก่อน
 2. [ที่มาของโปรเจกต์](#ที่มาของโปรเจกต์-ก่อนจะมาเป็นหอคอย) ด้านบน: เข้าใจว่า **ทำไม**เนื้อหาถึงถูกจัดแบบนี้ ก่อนจะไปแก้อะไร
 3. `tower.html`: ดู UI ทั้งหมด (CSS อยู่ใน `<style>` ต้นไฟล์)
 4. `js/tower.js` บรรทัด 1-130: ค่าคงที่, บทสนทนา, เนื้อหากระดาน (`DOCS`)
@@ -320,8 +335,8 @@ padding แผง    20-28px
 
 ## งานที่ยังไม่เสร็จ
 เนื้อหาทั้ง AI–ML–DL–GenAI–LLM–Agentic AI ถูกยกเข้าหอคอยครบแล้ว (6 ชั้น) รายการด้านล่างนี้เขียนไว้
-ตั้งแต่ตอนมีแค่ 4 ชั้นและล้าสมัยไปแล้วบางส่วน ดูสถานะปัจจุบันจริงที่ `memory-bank/progress.md`
-และงานที่ค้างจริงที่ `memory-bank/activeContext.md` แทน
+ตั้งแต่ตอนมีแค่ 4 ชั้นและล้าสมัยไปแล้วบางส่วน ดูสถานะปัจจุบันจริงที่ `docs/memory-bank/progress.md`
+และงานที่ค้างจริงที่ `docs/memory-bank/activeContext.md` แทน
 - **ยังไม่มีเสียง**: เคยคุยกันว่าอยากมีเสียงประกอบตอนกด/เดิน
 - **ยังไม่รองรับมือถือ**: ออกแบบสำหรับคอม + โปรเจกเตอร์เท่านั้น (ไม่มีปุ่มควบคุมบนจอสัมผัส)
 - **ยังไม่มีระบบบันทึกความคืบหน้า**: รีเฟรชแล้วเริ่มใหม่หมด

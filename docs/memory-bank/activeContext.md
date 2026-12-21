@@ -4,7 +4,7 @@ _Last updated: 2026-12-20, `tower.js?v=99`. Live at https://phu-mui-robotics.git
 
 ## What's next
 **Floor 6 Harness/Orchestrator/OWASP update is implemented (`?v=99`), not committed.**
-Spec: `memory-bank/floor6-update-spec.md`; glossary: `CONTEXT.md`; sources: `source-docs/`.
+Spec: `docs/memory-bank/floor6-update-spec.md`; glossary: `CONTEXT.md`; sources: `docs/source/`.
 Checked in headless Chromium (scratchpad Playwright, not part of the repo): OWASP door,
 warp in/out, sign E-to-read, mode picker, approve/deny, cross-company envelope, single-company
 customer report, plain-run time/token meter, 390px mobile layout. No page errors (the
@@ -70,7 +70,7 @@ the tower structure.
     3-column grid (seats / round table / seats); the box kept for the lesson only.
 11. Round 10: fixed the Reflection card parking on a seat after the run ended — user then
     confirmed the whole Mission Control panel works.
-12. Round 11 first tried folding Jev/System-One content (`source-docs/jev.txt`) straight into
+12. Round 11 first tried folding Jev/System-One content (`docs/source/jev.txt`) straight into
     `DOCS[4]`/`DOCS[5]` as extra board blocks. User asked whether floor 5 got a separate room;
     a character count showed the board had become 69% Jev, repeating a failure mode
     `README.md` already documents (content appended to a section's end doesn't get read).
@@ -162,6 +162,6 @@ the tower structure.
   not off ad-hoc `agnAt()` timelines, so replay/seed-jumping (`agnActs()`'s "ดูซ้ำ" buttons)
   keeps working without needing its own copy of the animation logic.
 - Jev / System-One-model content (the user's separate ask this session, paused before floor-6
-  verification took priority) is written up in `source-docs/jev.txt`, staged to land as a full
+  verification took priority) is written up in `docs/source/jev.txt`, staged to land as a full
   block on `DOCS[4]` (LLM floor) and a short block on `DOCS[5]` (Agentic floor) — not a new
   floor. Not yet wired into `js/tower.js`.

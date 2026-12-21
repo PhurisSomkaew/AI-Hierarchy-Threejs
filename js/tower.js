@@ -196,7 +196,7 @@ const DOCS = [
    loop above is bounded by FLOORS.length (6), so this extra entry never
    grows a 7th physical board; it only exists when something calls
    openDocs(JEV_DOC) directly. Kept as bonus content rather than a 7th
-   floor per the session's explicit call — see memory-bank/progress.md. */
+   floor per the session's explicit call — see docs/memory-bank/progress.md. */
 const JEV_DOC = 6;
 DOCS.push({
   q: 'Jev คืออะไรกันแน่?', en: 'Jev / System One Model',
@@ -226,7 +226,7 @@ DOCS.push({
 /* the OWASP room on floor 6: ten read-only signs, one DOCS entry each,
    opened with E at the sign (OWASP_DOC + index into OWASP_SIGNS). Like
    JEV_DOC these sit past FLOORS.length, so no physical board is built for
-   them. Wording is the teacher's own (source-docs/security.txt, #1-#10),
+   them. Wording is the teacher's own (docs/source/security.txt, #1-#10),
    jargon kept as written for now by explicit call; any line the teacher's
    doc did not cover comes from the official 2026 pages and carries a
    visible "ที่มา: OWASP 2026" tag, line by line. `ring` is the layer from

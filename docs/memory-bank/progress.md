@@ -25,7 +25,7 @@ deploy straight from the repo already sitting there — won on simplicity.
 - `.gitignore` added before the first `git add`, not after: excludes `.claude/` (14 MB of session
   transcripts and local settings — not project content, and the first thing that would have
   leaked into a *public* repo if this had been skipped) and `.impeccable/`'s local cache.
-  `memory-bank/`/`source-docs/` were checked for anything sensitive (grepped for company
+  `docs/memory-bank/`/`docs/source/` were checked for anything sensitive (grepped for company
   domain/email/secret-shaped strings — one incidental hit, the word "internal" used generically)
   and kept in the repo; they're legitimate project history, not leaks.
 - `git init` in this folder, first commit (27 files, nothing from the ignored dirs — confirmed by
@@ -805,7 +805,7 @@ on a board titled "LLM คืออะไร?" — the same mistake, reproduced.
 
 ## Round 11 — floor 6 confirmed working; Jev content wired into the learning boards
 User confirmed Mission Control's round-table rebuild works end to end ("ผ่านแล้วครับ"). Moved
-to the separate Jev/System-One-model thread that had been paused since `source-docs/jev.txt`
+to the separate Jev/System-One-model thread that had been paused since `docs/source/jev.txt`
 was written — see that file for full source material and citations. Landed exactly the plan
 agreed earlier in the conversation (full identity on floor 5, short usage note on floor 6,
 neither as a new floor 7):
@@ -1125,13 +1125,13 @@ hit 99% weekly token budget, so this round is deliberately minimal._
 - **Floor 3 content gap fixed** — added a `DOCS[2]` block ("Input แต่ละตัวคือ Feature") naming
   **Feature = Event** explicitly, placed right after the Perceptron/Feed-Forward block. Uses
   the exact Nonthaburi/orange-shirt example and probabilities (0.5 × 0.6 → กะเพราหมูสับ) from
-  `source-docs/llm.txt`, matching the labels already used in the floor-3 weight-tuning
+  `docs/source/llm.txt`, matching the labels already used in the floor-3 weight-tuning
   minigame (`js/tower.js` ~line 2327) so the board now names the concept the game already
   teaches implicitly. `node --check` + `impeccable detect` both clean.
 - **README.md content-mapping table fixed** — the 3 rows marked "ยังไม่ได้ยกมา" now correctly
   point to ชั้น 3 / ชั้น 5 / ชั้น 5, a new row for Agentic AI → ชั้น 6 was added, and the stale
   "งานที่ยังไม่เสร็จ → ชั้น 5-7" bullet (which described a 4-floor-tower state) was replaced
-  with a pointer to `memory-bank/progress.md` and `activeContext.md`. Scope was kept narrow —
+  with a pointer to `docs/memory-bank/progress.md` and `activeContext.md`. Scope was kept narrow —
   only this table and its directly-coupled bullet were touched; the rest of README.md
   (Screens/Views tables, file line counts, "no external models" fidelity note) is **still
   stale** and was left alone since it wasn't what was asked for.

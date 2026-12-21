@@ -7,7 +7,7 @@
 
 ## 1. เอกสารต้นทาง
 
-- ย้ายเข้า `source-docs/`: `agent_harness.txt`, `multi-agent-orchestrator.txt`, `security.txt` (แก้ชื่อจาก `secuirty.txt`, เก็บทั้งไฟล์)
+- ย้ายเข้า `docs/source/`: `agent_harness.txt`, `multi-agent-orchestrator.txt`, `security.txt` (แก้ชื่อจาก `secuirty.txt`, เก็บทั้งไฟล์)
 - `multi-agent-orchestrator.txt` เพิ่มข้อแลกเปลี่ยนที่ผู้สอนใช้:
   - บริษัทเดียว: เร็ว ส่งงานถึงกันตรง ๆ แต่ตรวจงานกันเองอาจมองไม่เห็นจุดบอดเดียวกัน
   - ข้ามบริษัท: ได้คนนอกมาตรวจ แต่ช้ากว่า และต้องแปลงงานก่อนส่งทุกครั้ง
@@ -120,6 +120,6 @@
 
 ## 7. หลังทำเสร็จ
 
-- อัปเดต README ข้อ 4 (ตารางเนื้อหาต้นฉบับ) และ `memory-bank/activeContext.md`, `progress.md`
+- อัปเดต README ข้อ 4 (ตารางเนื้อหาต้นฉบับ) และ `docs/memory-bank/activeContext.md`, `progress.md`
 - bump `tower.js?v=`
 - ผู้ใช้ต้อง `git push` เอง
