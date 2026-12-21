@@ -425,6 +425,8 @@ a:hover{color:var(--ink)}
 #agn{position:fixed;z-index:8;inset:0;display:flex;align-items:center;justify-content:center;
   padding:24px;background:rgba(10,18,28,.78);opacity:0;pointer-events:none;transition:opacity .3s}
 #agn.on{opacity:1;pointer-events:auto}
+/* same factor as AGN_SLOW in tower.js */
+#agn{--agn-slow:2}
 #agn .box{width:min(760px,100%);max-height:92vh;display:flex;flex-direction:column;
   background:var(--paper);border:2.5px solid #1F5C99;border-radius:20px;
   padding:20px 28px 16px;box-shadow:0 30px 70px -20px rgba(0,0,0,.9)}
@@ -604,7 +606,7 @@ a:hover{color:var(--ink)}
   font-size:9px;font-weight:700;letter-spacing:.02em;color:var(--tc,#fff);
   background:var(--c);border:2px solid rgba(255,249,236,.6);
   box-shadow:0 3px 8px -3px rgba(0,0,0,.7);opacity:0;
-  transition:transform .55s cubic-bezier(.16,1,.3,1),opacity .4s,
+  transition:transform calc(.55s * var(--agn-slow)) cubic-bezier(.16,1,.3,1),opacity .4s,
     box-shadow .3s,border-color .3s}
 #agn .agn-tok.moved{border-color:#9FD0FF;box-shadow:0 0 0 3px rgba(159,208,255,.45)}
 #agn .agn-tok.cut{border-color:#E0685A;box-shadow:0 0 0 3px rgba(224,104,90,.5)}
@@ -626,7 +628,7 @@ a:hover{color:var(--ink)}
   width:150px;background:#FFF9EC;border:1.5px solid rgba(184,58,30,.55);
   border-radius:10px;padding:7px 10px;font-size:11px;line-height:1.4;color:var(--ink);
   box-shadow:0 8px 18px -8px rgba(0,0,0,.6);
-  transition:transform .65s cubic-bezier(.16,1,.3,1),border-color .35s,background .35s}
+  transition:transform calc(.65s * var(--agn-slow)) cubic-bezier(.16,1,.3,1),border-color .35s,background .35s}
 #agn .agn-bug.on{display:flex}
 #agn .agn-bug.good{border-color:rgba(13,117,81,.5);background:rgba(13,117,81,.09)}
 #agn .agn-bug .who{flex:none;font-size:10px;font-weight:700;padding:2px 7px;border-radius:100px;
@@ -996,7 +998,7 @@ button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);
 <div id="load">กำลังสร้างหอคอย…</div>
 
 <script type="module">
-  import { boot } from './js/tower.js?v=100';
+  import { boot } from './js/tower.js?v=101';
   boot();
 </script>
 </body>

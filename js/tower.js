@@ -3644,7 +3644,12 @@ export async function boot() {
   let A = null;
 
   function agnStop() { agnSeq.forEach(clearTimeout); agnSeq = []; }
-  function agnAt(ms, fn) { agnSeq.push(setTimeout(fn, ms)); }
+  /* demo pace for every beat in Mission Control (scene timers, per-seat
+     staggers, scene length). 1 = the original pace, which proved too fast
+     to follow in class; 2 doubles every gap. The card/token flight in
+     tower.html reads the same value from --agn-slow, so keep them in step. */
+  const AGN_SLOW = 2;
+  function agnAt(ms, fn) { agnSeq.push(setTimeout(fn, ms * AGN_SLOW)); }
 
   function agnFresh() {
     return { shown: [], order: null, moved: false, ethic: false, tools: false, meeting: false, flown: [], busy: [], done: [], flag: null, verdict: null, ask: null, hz: '', meter: false };
