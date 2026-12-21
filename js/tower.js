@@ -4524,8 +4524,16 @@ export async function boot() {
   const nearPlant = () => level === 2 && player.position.distanceTo(plant.position) < 5.8;
 
   let lastKeyStamp = 0, lastKeyName = '';
+  /* letter keys by physical position (e.code), not by the character they
+     type: with a Thai input source on, W types "ไ", so e.key never matched
+     and WASD/E/F looked dead while the arrows still worked. Everything
+     that isn't a letter (arrows, Escape) still goes by e.key. */
+  const keyName = e => {
+    const m = /^Key([A-Z])$/.exec(e.code || '');
+    return m ? m[1].toLowerCase() : (e.key || '').toLowerCase();
+  };
   function onKeyDown(e) {
-    const k = e.key.toLowerCase();
+    const k = keyName(e);
     /* the same press can arrive twice (window + document) — ignore the echo */
     const now = performance.now();
     if (k === lastKeyName && now - lastKeyStamp < 8) return;
@@ -4612,7 +4620,7 @@ export async function boot() {
     }
     keys.add(k);
   }
-  function onKeyUp(e) { keys.delete(e.key.toLowerCase()); }
+  function onKeyUp(e) { keys.delete(keyName(e)); }
   addEventListener('keydown', onKeyDown);
   addEventListener('keyup', onKeyUp);
   /* a keyup that never arrives (blur, alt-tab, overlay click) used to leave the
